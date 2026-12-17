@@ -47,7 +47,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .grp button{width:100%;display:flex;align-items:center;gap:6px;text-align:left;background:light-dark(#00466e,#041d2d);color:#fff;margin-top:6px;padding:0 12px 0 8px}.grp b{flex:1;overflow-wrap:anywhere}.grp small{font-size:14px}#tree{margin-top:10px}
 .fld{width:100%;height:46px;border:0;border-radius:10px;background:#fff;color:#00192a;padding:0 14px}
 .seg{display:flex;background:var(--side);border-radius:10px;margin:10px 0;padding:3px}
-.seg button{flex:1;min-height:40px;font-size:15px}.seg [aria-pressed=true]{background:#fff;color:#00304c;font-weight:700}
+.seg button:disabled{opacity:.35}.seg button{flex:1;min-height:40px;font-size:15px}.seg [aria-pressed=true]{background:#fff;color:#00304c;font-weight:700}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 4px;font-size:15px}.chk input{width:22px;height:22px;accent-color:#00466e}
 .big{width:100%;background:#00466e;color:#fff;font-weight:700;margin-top:10px}
 .ghost{width:100%;border:1.5px solid var(--sidedim);margin-top:10px}
@@ -124,7 +124,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
 <aside id="side">
   <div id="nav" role="tablist"></div>
   <div id="panel"></div>
-  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 2.6</b><span id="upd" role="status">17 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
+  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 2.7</b><span id="upd" role="status">17 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
 </aside>
 <main id="main">
   <div id="top">
@@ -155,7 +155,7 @@ const bk=i=>B.find(b=>b.id===i),sc=(b,s)=>{const k=bk(b);return k.o?k.c[s-1]:k.c
 const plain=x=>x.x!==undefined?x.x:x.replace(/^~/,'').replace(/^[*!] /,'').replace(/\[\[[^|]+\|([^\]]+)\]\]/g,'$1');
 
 const KEY='kniebord1';
-let S={tabs:[],n:1,p:[null,null],f:0,hl:[],bm:[],know:{},og:{},sub:'',sn:{},view:'lib',fs:17,look:'auto',scope:'all',tit:false,ex:false,q:'',exam:''};
+let S={tabs:[],n:1,p:[null,null],f:0,hl:[],bm:[],know:{},og:{},sub:'',sn:{},view:'lib',fs:17,pf:'auto',pz:1,look:'auto',scope:'all',tit:false,ex:false,q:'',exam:''};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let open=innerWidth>860,card=0,flip=false;
@@ -380,8 +380,8 @@ const hydrate=m=>{if(m.rev===undefined)m.rev=revOf(m.p);const o=[...m.o].sort((a
 const rebuild=()=>{B=P;S.tabs=S.tabs.filter(t=>bk(t.b)&&sc(t.b,t.s));for(const t of S.tabs){t.h=t.h.filter(([b,s])=>bk(b)&&sc(b,s));if(!t.h.length)t.h=[[t.b,t.s]];t.i=Math.min(t.i,t.h.length-1)}S.p=S.p.map(i=>tab(i)?i:null);if(S.p[0]==null)S.p=[S.p[1]??S.tabs[0]?.id??null,null];if(S.p[1]==null)S.f=0};
 const dest=async(d,x)=>{try{const a=typeof x==='string'?await d.getDestination(x):x;if(!a)return 0;return(typeof a[0]==='number'?a[0]:await d.getPageIndex(a[0]))+1}catch(e){return 0}};
 /* hele pagina in beeld als dat leesbaar blijft, anders op breedte en binnen de pagina omlaag schuiven */
-const fit=(d,q0)=>{const bw=Math.min(d.clientWidth-24,1000),bh=d.clientHeight-70;return q=>{const full=bh*q.w/q.h;return(full>=bw*.78?Math.min(full,bw):bw)*S.fs/17}};
-const wkey=d=>d.classList.contains('pdf')?d.clientWidth+'x'+d.clientHeight+'/'+S.fs+'/p':d.clientWidth+'/'+S.fs+'/h';
+const fit=(d,q0)=>{const bw=Math.min(d.clientWidth-24,1000),bh=d.clientHeight-70;return q=>{const full=bh*q.w/q.h;const wide=d.clientWidth-24;return(S.pf==='page'?Math.min(full,wide):S.pf==='width'?wide:full>=bw*.78?Math.min(full,bw):bw)*S.pz}};
+const wkey=d=>d.classList.contains('pdf')?d.clientWidth+'x'+d.clientHeight+'/'+S.pf+S.pz+'/p':d.clientWidth+'/'+S.fs+'/h';
 let rs;new ResizeObserver(()=>{clearTimeout(rs);rs=setTimeout(()=>[0,1].forEach(i=>{const t=tab(S.p[i]),d=document.querySelector(`[data-pane="${i}"] .doc`);if(t&&d&&d.clientWidth&&t.w&&wkey(d)!==t.w)fill(i)}),180)}).observe($('panes'));
 /* overzicht met alle pagina's */
 const overview=i=>{const t=tab(S.p[i]),b=bk(t.b),D=$('dlg'),N=b.c.length,q=b.m.p[0];if(D.open)return;const ttl=n=>'p. '+n+(b.c[n-1][1]?' · '+b.c[n-1][1]:'');D.classList.add('wide','all');
@@ -396,14 +396,14 @@ const overview=i=>{const t=tab(S.p[i]),b=bk(t.b),D=$('dlg'),N=b.c.length,q=b.m.p
 const fillPdf=(i,t,p,b,T)=>{p.innerHTML='<div class="crumb"></div><div class="doc pdf" tabindex="0"></div>';crumb(i);const d=p.querySelector('.doc'),f=fit(d,b.m.p[t.s-1]),W=q=>Math.round(f(q));
  /* alleen de pagina in beeld en twee aan elke kant bestaan echt, anders loopt een dik boek vast */
  const N=b.c.length,cw=d.clientWidth,live={};d.innerHTML=`<div class="rail" style="width:${N*cw}px">${b.c.map((c,k)=>`<i style="left:${k*cw}px;width:${cw}px"></i>`).join('')}</div>`;
- const build=n=>{const q=b.m.p[n-1],id=b.id+':'+n,w=W(q),e=document.createElement('section');e.dataset.s=n;e.style.cssText=`left:${(n-1)*cw}px;width:${cw}px`;e.innerHTML=`<div class="pg" data-k="0" data-w="${w}" style="width:${w}px;height:${Math.round(w*q.h/q.w)}px"></div>${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts" style="width:${w}px"><button class="done" data-do="pages">Pagina ${n} van ${N}</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div>`;d.firstChild.append(e);live[n]=e;
+ const build=n=>{const q=b.m.p[n-1],id=b.id+':'+n,w=W(q),e=document.createElement('section');e.dataset.s=n;e.style.cssText=`left:${(n-1)*cw}px;width:${cw}px`;e.innerHTML=`<div class="pg" data-k="0" data-w="${w}" style="width:${w}px;height:${Math.round(w*q.h/q.w)}px"></div>${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts" style="width:${Math.min(w,cw-24)}px"><button class="done" data-do="pages">Pagina ${n} van ${N}</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div>`;d.firstChild.append(e);live[n]=e;
   const g=e.firstElementChild;g.dataset.r=1;page(i,t,b,T,d,g,w).catch(()=>{delete g.dataset.r;if(g.isConnected)g.innerHTML='<p class="empty">Deze pagina kan niet worden getoond. Voor het eerste gebruik is internet nodig.</p>'})};
  d._at=n=>{n=Math.max(1,Math.min(N,n));if(d._n===n)return;d._n=n;for(const k in live)if(Math.abs(k-n)>2){delete live[k].firstElementChild.dataset.r;live[k].remove();delete live[k]}for(const k of [n,n+1,n-1,n+2,n-2])if(k>=1&&k<=N&&!live[k])build(k)};
  jump(d,t.s,-1);t.y=d.scrollLeft;t.w=wkey(d);track(i,t,b,d)};
 let drawing=Promise.resolve();
 const page=async(i,t,b,T,d,g,W)=>{const n=g.parentNode.dataset.s,key=[i,b.id,n,W].join('|'),live=()=>g.isConnected&&g.dataset.r;let cv=cache.get(key);if(cv)g.replaceChildren(cv);
  const doc=await opendoc(b.id),pg=await doc.getPage(+n);if(!live())return;const v=pg.getViewport({scale:W/b.m.p[n-1].w});
- if(!cv){const turn=drawing;let done;drawing=new Promise(k=>{done=k});try{await turn;if(!live())return;cv=document.createElement('canvas');const k=Math.min(devicePixelRatio||1,2);cv.width=W*k;cv.height=v.height*k;await pg.render({canvasContext:cv.getContext('2d'),viewport:v,transform:[k,0,0,k,0,0]}).promise;pg.cleanup();cache.set(key,cv);for(const[q,c]of cache){if(cache.size<=6)break;if(!c.isConnected&&c!==cv){c.width=0;cache.delete(q)}}}finally{done()}if(!live())return}
+ if(!cv){const turn=drawing;let done;drawing=new Promise(k=>{done=k});try{await turn;if(!live())return;cv=document.createElement('canvas');const k=Math.min(devicePixelRatio||1,2,Math.sqrt(6e6/(W*v.height)));cv.width=Math.round(W*k);cv.height=Math.round(v.height*k);await pg.render({canvasContext:cv.getContext('2d'),viewport:v,transform:[k,0,0,k,0,0]}).promise;pg.cleanup();cache.set(key,cv);for(const[q,c]of cache){if(cache.size<=6)break;if(!c.isConnected&&c!==cv){c.width=0;cache.delete(q)}}}finally{done()}if(!live())return}
  const[tc,an]=await Promise.all([pg.getTextContent(),pg.getAnnotations()]);if(!live())return;
  const m=document.createElement('canvas').getContext('2d'),l=document.createElement('div');l.className='tl';
  for(const[it,x]of strs(tc))l.append(tspan(it,x,v,m));
@@ -481,7 +481,10 @@ const go=(x,k=-1,nw=false,keep=false)=>{const[b,s]=x.split(':');let t=cur();if(n
 const pick=id=>{const o=S.p.indexOf(id);if(o>=0)S.f=o;else S.p[S.f]=id;all()};
 const shut=id=>{const i=S.tabs.findIndex(t=>t.id===id);S.tabs.splice(i,1);const free=()=>(S.tabs.slice(i).concat(S.tabs.slice(0,i).reverse())).find(t=>!S.p.includes(t.id))?.id??null;const o=S.p.indexOf(id);if(o>=0){S.p[o]=null;S.p[o]=free();if(S.p[0]==null){S.p=[S.p[1],null]}if(S.p[1]==null)S.f=0}all()};
 const menu=(btn,html)=>{const m=$('menu'),r=btn.getBoundingClientRect();m.innerHTML=html;m.hidden=false;m.style.top=r.bottom+6+'px';m.style.left=Math.max(12,Math.min(r.left,innerWidth-332))+'px'};
-const lookHtml=()=>`<h3>Tekstgrootte</h3><div class="seg"><button data-fs="-1" aria-label="Kleiner">A−</button><button data-fs="1" aria-label="Groter">A+</button></div><h3>Pagina</h3><div class="seg">${['auto','licht','sepia','nacht'].map(l=>`<button data-look="${l}" aria-pressed="${S.look===l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>`;
+/* PDF: pagina passend maken en vergroten, met behoud van de plek op de pagina */
+const ZM=[.75,1,1.25,1.5,1.75,2,2.5,3];
+const zoomPdf=n=>{const at=[0,1].map(i=>{const t=tab(S.p[i]),e=t&&document.querySelector(`[data-pane="${i}"] .rail>[data-s="${t.s}"]`);return e&&[(e.scrollLeft+e.clientWidth/2)/e.scrollWidth,(e.scrollTop+e.clientHeight/2)/e.scrollHeight]});S.pz=n;panes();at.forEach((q,i)=>{const t=tab(S.p[i]),e=q&&document.querySelector(`[data-pane="${i}"] .rail>[data-s="${t.s}"]`);if(e){e.scrollLeft=q[0]*e.scrollWidth-e.clientWidth/2;e.scrollTop=q[1]*e.scrollHeight-e.clientHeight/2}})};
+const lookHtml=()=>(cur()&&cur().m!=='html'?`<h3>PDF in beeld</h3><div class="seg">${[['page','Hele pagina'],['width','Breedte'],['auto','Auto']].map(([k,l])=>`<button data-pf="${k}" aria-pressed="${S.pf===k}">${l}</button>`).join('')}</div><h3>Vergroten</h3><div class="seg"><button data-pz="-1" aria-label="Kleiner" ${S.pz<=ZM[0]?'disabled':''}>−</button><button data-pz="0" aria-label="Terug naar 100 procent">${Math.round(S.pz*100)}%</button><button data-pz="1" aria-label="Groter" ${S.pz>=ZM[ZM.length-1]?'disabled':''}>+</button></div>`:`<h3>Tekstgrootte</h3><div class="seg"><button data-fs="-1" aria-label="Kleiner">A−</button><button data-fs="1" aria-label="Groter">A+</button></div>`)+`<h3>Kleur</h3><div class="seg">${['auto','licht','sepia','nacht'].map(l=>`<button data-look="${l}" aria-pressed="${S.look===l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>`;
 
 let pend=null;
 const edit=h=>{const d=$('dlg');d.innerHTML=`<h2>${h.c==='lint'?'Bladwijzer':'Markering'}</h2><blockquote>${esc(htext(h))}</blockquote><label for="nn">Notitie</label><textarea id="nn" placeholder="Wat wil je hierbij onthouden?">${esc(h.n||'')}</textarea><label for="nq">Vraag voor je oefenkaartje</label><textarea id="nq" placeholder="Bijvoorbeeld: wanneer is een go-around verplicht?">${esc(h.q||'')}</textarea><div class="duo"><button data-d="del">Verwijder</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;if(a==='del')S.hl=S.hl.filter(x=>x!==h);else{h.q=$('nq').value.trim();h.n=$('nn').value.trim()}d.close();all()};d.showModal()};
@@ -519,6 +522,8 @@ document.addEventListener('click',e=>{if(open&&innerWidth<=860&&e.target.closest
  if(D.hist){const t=cur();t.i+=+D.hist;go(t.h[t.i].join(':'),-1,false,true);return}
  if(D.at){const t=cur();t.i=+D.at;$('menu').hidden=true;go(t.h[t.i].join(':'),-1,false,true);return}
  if(D.fs){S.fs=Math.max(14,Math.min(26,S.fs+ +D.fs));look();panes();save();return}
+ if(D.pf){S.pf=D.pf;S.pz=1;panes();$('menu').innerHTML=lookHtml();save();return}
+ if(D.pz){const k=ZM.indexOf(S.pz);zoomPdf(D.pz==='0'?1:ZM[Math.max(0,Math.min(ZM.length-1,(k<0?1:k)+ +D.pz))]);$('menu').innerHTML=lookHtml();save();return}
  if(D.look){S.look=D.look;look();$('menu').innerHTML=lookHtml();save();return}
  if(D.do==='flip'){flip=true;side();return}
  if(D.do==='star'){const t=cur(),x=t.b+':'+t.s;S.bm=S.bm.includes(x)?S.bm.filter(y=>y!==x):[...S.bm,x];all();return}
