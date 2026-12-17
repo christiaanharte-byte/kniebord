@@ -57,7 +57,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .two{display:grid;grid-template-columns:1fr auto;align-items:center}
 
 #main,.pane,.doc{min-height:0}
-#main{flex:1;display:flex;flex-direction:column}
+#main{position:relative;flex:1;display:flex;flex-direction:column}
 #top{background:var(--side);color:#fff;display:flex;align-items:flex-end;padding:6px 6px 0;gap:2px}
 #tabs{display:flex;flex:1;overflow-x:auto;gap:3px;scrollbar-width:none}
 .tab{display:flex;flex:0 1 210px;min-width:128px;border-radius:10px 10px 0 0;color:#fff;background:light-dark(#1f658e,#0f3347)}
@@ -78,8 +78,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .doc .warn{background:var(--soft);padding:.8em 1em;border-radius:8px;font-weight:700}
 .doc .chg{position:relative}.doc .chg::after{content:"";position:absolute;left:-13px;top:.15em;bottom:.15em;width:3px;background:var(--ink)}
 .doc a{color:light-dark(#0b5f8a,#7cc7ee);cursor:pointer;text-underline-offset:3px}
-.doc mark{color:inherit;border-radius:2px;padding:1px 0}.doc mark.q{background:var(--hit)}
+.doc mark{color:inherit;border-radius:2px;padding:1px 0}.doc mark.q{background:var(--hit)}.doc mark.q.now,.doc .tl mark.q.now{background:#ff8a2b}.doc .tx mark.q.now{color:#1c0d00}
+#hits{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;background:#00466e;color:#fff;border-radius:16px;padding:4px;box-shadow:0 6px 26px #0007;max-width:calc(100% - 24px)}#hits .ic{width:52px;height:52px}#hits [data-do=res]{min-width:120px;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}#hits small{display:block;font-size:13px;color:#c5e6f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 #panel mark.geel{background:#ffef9e}#panel mark.blauw{background:#d9f1fd}#panel mark.roze{background:#ffcfdc}
+mark.lint{background:none;box-shadow:inset 0 -4px #f5b800}
 mark.geel{background:light-dark(#ffef9e,#5c4d0c)}mark.blauw{background:light-dark(#bfe3fb,#174a66)}mark.roze{background:light-dark(#ffcfdc,#6b2740)}
 .doc mark.h{cursor:pointer}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.doc .mynote{background:light-dark(#fff3b8,#4a3f10);padding:.7em .9em;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.doc mark.n{border-bottom:3px solid var(--acc)}.nt{font-size:15px;color:inherit;overflow-wrap:anywhere}
@@ -87,7 +89,9 @@ mark.geel{background:light-dark(#ffef9e,#5c4d0c)}mark.blauw{background:light-dar
 .empty h1{font-size:28px;line-height:1.15;margin:0 0 8px;color:var(--ink)}.empty{max-width:440px;margin:auto;text-align:center;padding:30px;color:var(--dim)}
 
 .pop{position:fixed;z-index:20;background:light-dark(#fff,#15303f);color:var(--ink);border-radius:14px;box-shadow:0 8px 40px #0006;padding:8px;max-width:calc(100vw - 24px);max-height:75vh;overflow:auto}
-#sel{display:flex;align-items:center;gap:2px}.dot{width:44px;padding:0;display:grid;place-items:center}.dot i{width:26px;height:26px;border-radius:50%}
+#sel{display:flex;align-items:center;gap:2px;-webkit-user-select:none;user-select:none}.lk2{display:flex;align-items:center;gap:5px}.lk2 svg{fill:#ffd83d;width:20px;height:20px}
+#sel.dock{left:50%;bottom:22px;transform:translateX(-50%);width:max-content;flex-wrap:wrap;justify-content:center;border:1.5px solid var(--line)}#sel.dock button{min-height:50px}.picking #hits{visibility:hidden}
+.dot{width:44px;padding:0;display:grid;place-items:center}.dot i{width:26px;height:26px;border-radius:50%}
 .geel i{background:#ffe045}.blauw i{background:#66bdf0}.roze i{background:#ff8fae}
 #menu{width:320px}#menu>button{display:block;width:100%;text-align:left;line-height:1.3;padding:8px 12px}#menu>button:hover{background:var(--soft)}#menu small{display:block;color:var(--dim)}
 #menu .seg{background:var(--soft)}#menu .seg [aria-pressed=true]{background:#00466e;color:#fff}#menu h3{margin:8px 12px 2px;font-size:15px}#menu p{margin:4px 12px 10px;font-size:15px}
@@ -114,7 +118,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
 <aside id="side">
   <div id="nav" role="tablist"></div>
   <div id="panel"></div>
-  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 1.9</b><span id="upd" role="status">17 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
+  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 2.0</b><span id="upd" role="status">17 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
 </aside>
 <main id="main">
   <div id="top">
@@ -125,6 +129,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
     <button class="ic" id="look" aria-label="Weergave en tekstgrootte"></button>
   </div>
   <div id="panes"></div>
+  <div id="hits" role="group" aria-label="Zoektreffers" hidden></div>
 </main>
 <div id="sel" class="pop" hidden></div>
 <div id="menu" class="pop" hidden></div>
@@ -182,12 +187,25 @@ const V={
 lib:()=>`<h2>Mijn boeken</h2><input class="fld" id="lf" type="search" autocomplete="off" aria-label="Filter op titel of onderwerp" placeholder="Filter op titel of onderwerp" value="${esc(lf)}"><div id="tree">${tree()}</div><button class="big" data-do="import">PDF toevoegen</button><p>Vanuit Lido: deel het boek, kies Bewaar in Bestanden en voeg het hier toe. Je boeken blijven op dit apparaat.</p>`,
 toc:()=>{const t=cur();if(!t)return'<h2>Inhoud</h2><p>Open eerst een boek.</p>';const b=bk(t.b);if(b.o)return pdfToc(b,t);const ch=b.c.filter(c=>c[2].some(x=>x[0]==='~'));return`<h2>${b.t}</h2>`+b.c.map(c=>row(b.id,c[0],`<b>${c[0]}</b> ${c[1]}`,'',c[0]===t.s?'on':'')).join('')+(ch.length?`<h3>Gewijzigd in ${b.r.toLowerCase()}</h3>`+ch.map(c=>row(b.id,c[0],`${c[0]} ${c[1]}`)).join(''):'')},
 find:()=>`<label for="q"><h2>Zoeken</h2></label><input class="fld" id="q" type="search" autocomplete="off" placeholder="Bijvoorbeeld RTO of fuel" value="${esc(S.q)}"><div class="seg">${[['one','Dit boek'],['grp','Onderwerp'],['all','Alles']].map(([k,l])=>`<button data-scope="${k}" aria-pressed="${S.scope===k}">${l}</button>`).join('')}</div><div class="two"><label class="chk"><input type="checkbox" id="tit" ${S.tit?'checked':''}>Alleen titels</label><label class="chk"><input type="checkbox" id="ex" ${S.ex?'checked':''}>Exacte zin</label></div><div id="res"></div>`,
-note:()=>`<h2>Notities</h2>`+(Object.keys(S.sn).some(x=>bk(x.split(':')[0]))?Object.entries(S.sn).filter(([x])=>bk(x.split(':')[0])).map(([x,n])=>{const[b,q]=x.split(':');return`<div class="row"><button data-go="${x}">${esc(n)}<small>${bk(b).s} ${lab(b,q)} ${sc(b,q)[1]}</small></button><button class="ic" data-sn="${x}" aria-label="Notitie bewerken">${ic('pen')}</button></div>`}).join(''):'<p>Tik onder een pagina op Notitie.</p>')+`<h3>Markeringen</h3>`+(HL().length?HL().map(h=>`<div class="row"><button data-go="${h.b}:${h.s}" data-k="${h.k}"><mark class="${h.c}">${esc(htext(h))}</mark>${h.n?`<span class="sub nt">${esc(h.n)}</span>`:''}<small>${bk(h.b).s} ${lab(h.b,h.s)}${h.q?' · Kaartje: '+esc(h.q):''}</small></button><button class="ic" data-edit="${h.id}" aria-label="Markering bewerken">${ic('pen')}</button></div>`).join(''):'<p>Selecteer tekst in een boek om die te markeren.</p>')+`<h3 class="bmk">${ic('star')}Bladwijzers</h3>`+(S.bm.some(x=>bk(x.split(':')[0]))?S.bm.filter(x=>bk(x.split(':')[0])).map(x=>{const[b,s]=x.split(':');return row(b,s,`<b>${bk(b).s} ${lab(b,s)}</b> ${sc(b,s)[1]}`)}).join(''):'<p>Tik op het lintje rechtsboven in een boek.</p>'),
+note:()=>`<h2>Notities</h2>`+(Object.keys(S.sn).some(x=>bk(x.split(':')[0]))?Object.entries(S.sn).filter(([x])=>bk(x.split(':')[0])).map(([x,n])=>{const[b,q]=x.split(':');return`<div class="row"><button data-go="${x}">${esc(n)}<small>${bk(b).s} ${lab(b,q)} ${sc(b,q)[1]}</small></button><button class="ic" data-sn="${x}" aria-label="Notitie bewerken">${ic('pen')}</button></div>`}).join(''):'<p>Tik onder een pagina op Notitie.</p>')+`<h3>Markeringen</h3>`+(HL().some(h=>h.c!=='lint')?HL().filter(h=>h.c!=='lint').map(h=>`<div class="row"><button data-go="${h.b}:${h.s}" data-k="${h.k}" data-hid="${h.id}"><mark class="${h.c}">${esc(htext(h))}</mark>${h.n?`<span class="sub nt">${esc(h.n)}</span>`:''}<small>${bk(h.b).s} ${lab(h.b,h.s)}${h.q?' · Kaartje: '+esc(h.q):''}</small></button><button class="ic" data-edit="${h.id}" aria-label="Markering bewerken">${ic('pen')}</button></div>`).join(''):'<p>Selecteer tekst in een boek om die te markeren.</p>')+`<h3 class="bmk">${ic('star')}Bladwijzers</h3>`+(()=>{const L=HL().filter(h=>h.c==='lint').map(h=>`<div class="row"><button data-go="${h.b}:${h.s}" data-k="${h.k}" data-hid="${h.id}">${esc(htext(h))}${h.n?`<span class="sub nt">${esc(h.n)}</span>`:''}<small>${bk(h.b).s} ${lab(h.b,h.s)}</small></button><button class="ic" data-edit="${h.id}" aria-label="Bladwijzer bewerken">${ic('pen')}</button></div>`).concat(S.bm.filter(x=>bk(x.split(':')[0])).map(x=>{const[b,s]=x.split(':');return row(b,s,`<b>${bk(b).s} ${lab(b,s)}</b> ${sc(b,s)[1]}`)}));return L.join('')||'<p>Tik op het lintje rechtsboven, of selecteer tekst en kies Bladwijzer.</p>'})(),
 learn:()=>{const Q=HL().filter(h=>h.q),h=Q[card%(Q.length||1)];let d='';if(S.exam){const[y,m,a]=S.exam.split('-').map(Number),n=new Date(),k=Math.round((new Date(y,m-1,a)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);d=k>1?`Nog ${k} dagen`:k===1?'Morgen':k===0?'Vandaag':'Deze datum is geweest'}
 return`<h2>Leren voor je examen</h2><label class="chk" for="exam">Examendatum</label><input class="fld" type="date" id="exam" value="${esc(S.exam)}"><p>${d||'Vul je datum in om af te tellen.'}</p><h3>Oefenkaartjes</h3>`+(h?`<div class="card"><small>Kaart ${card%Q.length+1} van ${Q.length}</small><b>${esc(h.q)}</b>${flip?`<p>${esc(htext(h))}</p>`:''}</div>${flip?`<div class="duo"><button class="ghost" data-know="0">Nog oefenen</button><button class="big" data-know="1">Wist ik</button></div><button class="ghost" data-go="${h.b}:${h.s}" data-k="${h.k}">Bekijk in ${bk(h.b).s} ${lab(h.b,h.s)}</button>`:'<button class="big" data-do="flip">Toon antwoord</button>'}<p>${Q.filter(x=>S.know[x.id]).length} van ${Q.length} kaartjes geweten.</p>`:'<p>Markeer tekst en typ er een vraag bij. Dan verschijnt hier een kaartje.</p>')}};
 const HL=()=>S.hl.filter(h=>bk(h.b)&&sc(h.b,h.s));
 const htext=h=>plain(sc(h.b,h.s)[2][h.k]).slice(h.a,h.z);
-const results=()=>{const G=search(),T=terms(),n=G.reduce((a,g)=>a+g.r.length,0);$('res').innerHTML=!T.length?'<p>Typ minstens twee letters. Afkortingen zoals RTO, APU en LVO werken ook.</p>':(n?`<p>${n} ${n===1?'plek':'plekken'} gevonden</p>`:'<p>Niets gevonden. Probeer een ander woord of zoek in alle boeken.</p>')+G.map(g=>{const m=more[g.b.id]||20;return`<h3>${g.b.s}, ${g.b.t}${g.r.length>1?` (${g.r.length})`:''}</h3>`+g.r.slice(0,m).map(r=>{const{k,sn}=snip(r,T);return row(g.b.id,r.n,`<b>${lab(g.b.id,r.n)}</b> ${paint(r.t,T)}`,paint(sn,T)).replace('data-go=',`data-k="${k}" data-go=`)}).join('')+(g.r.length>m?`<button class="ghost" data-more="${g.b.id}">Toon meer</button>`:'')}).join('')};
+const results=()=>{const G=search(),T=terms(),n=G.reduce((a,g)=>a+g.r.length,0);$('res').innerHTML=!T.length?'<p>Typ minstens twee letters. Afkortingen zoals RTO, APU en LVO werken ook.</p>':(n?`<p>${n} ${S.tit?(n===1?'titel':'titels'):(n===1?'pagina':"pagina's")} gevonden</p>`:'<p>Niets gevonden. Probeer een ander woord of zoek in alle boeken.</p>')+G.map(g=>{const m=more[g.b.id]||20;return`<h3>${g.b.s}, ${g.b.t}${g.r.length>1?` (${g.r.length})`:''}</h3>`+g.r.slice(0,m).map(r=>{const{k,sn}=snip(r,T);return row(g.b.id,r.n,`<b>${lab(g.b.id,r.n)}</b> ${paint(r.t,T)}`,paint(sn,T)).replace('data-go=',`data-k="${k}" data-go=`)}).join('')+(g.r.length>m?`<button class="ghost" data-more="${g.b.id}">Toon meer</button>`:'')}).join('')};
+let nav=null;const MAX=5000;
+const hits=()=>{if(S.view!=='find'||!terms().length){nav=null;return null}const c=cur(),key=JSON.stringify([S.q,S.ex,S.tit,S.scope,S.scope==='all'?'':S.scope==='one'?c?.b:c&&bk(c.b).g,P.map(b=>b.id)]);if(nav?.key===key)return nav;
+ const T=terms(),H=[];for(const g of search()){for(const r of g.r){if(H.length>=MAX)break;if(S.tit)H.push({b:g.b.id,n:r.n,j:-1});else spans(plain(r.c[2][0]),T).forEach((x,j)=>H.push({b:g.b.id,n:r.n,j}))}}return nav={key,H,i:-1}};
+const now=(d,b)=>{d.querySelectorAll('mark.now').forEach(e=>e.classList.remove('now'));const h=nav?.H[nav.i];if(h&&h.b===b&&h.j>=0)d.querySelectorAll(`[data-s="${h.n}"] mark.q${h.j}`).forEach(e=>e.classList.add('now'))};
+const bar=()=>{const n=hits(),e=$('hits');e.hidden=!n?.H.length;if(e.hidden)return;const h=n.H[n.i],t=n.H.length>=MAX?MAX+'+':n.H.length;e.innerHTML=`<button class="ic" data-step="-1" aria-label="Vorige treffer">${ic('back')}</button><button data-do="res"><b>${h?`${n.i+1} van ${t}`:t+(t===1?' treffer':' treffers')}</b><small>${h?bk(h.b).s+', '+lab(h.b,h.n):esc(S.q)}</small></button><button class="ic" data-step="1" aria-label="Volgende treffer">${ic('fwd')}</button><button class="ic" data-do="nohits" aria-label="Zoeken sluiten">${ic('x')}</button>`;
+ document.querySelectorAll('#res .row').forEach(x=>x.classList.toggle('on',!!h&&x.firstChild.dataset.go===h.b+':'+h.n))};
+const step=v=>{const n=hits();if(!n?.H.length)return;const t=cur(),L=n.H.length;
+ if(n.i<0){const at=t?n.H.findIndex(h=>h.b===t.b&&+h.n>=+t.s):-1;n.i=v>0?Math.max(at,0):at>0?at-1:L-1}else n.i=(n.i+v+L)%L;
+ const h=n.H[n.i],d=document.querySelector(`[data-pane="${S.f}"] .doc`);
+ if(!t||t.b!==h.b||!d){go(h.b+':'+h.n,0);return}
+ t.s=h.n;t.k=0;t.h[t.i]=[h.b,h.n];t.lock=1;setTimeout(()=>{delete t.lock;save()},250);
+ const c=d.querySelector(`[data-s="${h.n}"]`);d.put?.(c.querySelector('.tx'));const l=c.querySelector('.tl,.tx');if(!l)jump(d,h.n,-1);now(d,h.b);if(l)seek(l,t,h.n,d);if(h.j<0)jump(d,h.n,-1);
+ t.y=d.scrollTop;crumb(S.f);tabs();bar();narrow();side()};
 const NAV=[['lib','Boeken','book'],['toc','Inhoud','list'],['find','Zoeken','find'],['note','Notities','pen'],['learn','Leren','learn']];
 const side=()=>{$('side').hidden=!open;$('nav').innerHTML=NAV.map(([k,l,i])=>`<button role="tab" data-view="${k}" aria-selected="${S.view===k}">${ic(i)}${l}</button>`).join('');$('panel').innerHTML=V[S.view]();if(S.view==='find')results()};
 
@@ -226,7 +244,8 @@ const toText=async id=>{const m=P.find(b=>b.id===id).m;if(m.p[0].b)return true;c
  try{const doc=await opendoc(id),R=[];for(let n=1;n<=m.p.length&&!stop;n++){const g=await doc.getPage(n),S=strs(await g.getTextContent());R.push({b:layout(S),k:await links(doc,g,S)});if(n%10===0&&D.querySelector('progress'))D.querySelector('progress').value=n/m.p.length}
   if(!stop){R.forEach((q,i)=>Object.assign(m.p[i],q));await tx('readwrite',a=>{a.put(m)})}}catch(e){stop=true}D.oncancel=null;D.close();return!stop};
 const setFmt=async(t,m,n)=>{if(m==='html'&&!await toText(t.b))return;if(n)t.s=String(n);t.m=S.dm=m;t.y=null;t.k=-1;all()};
-const seek=(l,t,n,d)=>{if(n===t.s&&t.k>=0){const e=l.querySelector(S.view==='find'?'mark.q':'mark.h');t.k=-1;if(e)d.scrollTop+=e.getBoundingClientRect().top-d.getBoundingClientRect().top-d.clientHeight*.3}};
+let want=0;
+const seek=(l,t,n,d)=>{if(n===t.s&&t.k>=0){const h=nav?.H[nav.i],e=l.querySelector(S.view!=='find'?(want?`mark[data-h="${want}"]`:'mark.h'):h&&h.b===t.b&&h.n===n&&h.j>=0?'mark.q'+h.j:'mark.q');t.k=-1;want=0;if(e)d.scrollTop+=e.getBoundingClientRect().top-d.getBoundingClientRect().top-d.clientHeight*.3}};
 const HT={};
 const fillText=(i,t,p,b,T)=>{p.innerHTML='<div class="crumb"></div><div class="doc html" tabindex="0"></div>';crumb(i);const d=p.querySelector('.doc'),w=d.clientWidth+'/'+S.fs+'/h',H=HT[b.id+w]=HT[b.id+w]||{},cw=Math.min(d.clientWidth-40,680)/(S.fs*.5);
  d.innerHTML='<p class="rev">HTML-weergave van de tekst. Tekeningen ontbreken en tabellen kunnen verschoven zijn. De PDF is leidend.</p>'+b.c.map(c=>{const n=c[0],q=b.m.p[n-1],id=b.id+':'+n;return`<section data-s="${n}"><div class="tx" data-k="0" style="min-height:${H[n]||Math.round(q.x.length/cw*S.fs*1.6+q.b.length*S.fs*.8)}px"></div>${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><button class="done" data-fmt="pdf" data-pg="${n}">Pagina ${n} als PDF</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('');
@@ -234,9 +253,9 @@ const fillText=(i,t,p,b,T)=>{p.innerHTML='<div class="crumb"></div><div class="d
   g.innerHTML=q.b.map((x,j)=>{const z=q.b[j+1]?.[0]??q.x.length,u=q.x.slice(x[0],z);return x[1]==='r'?`<div class="r">${[x[0],...x[2]].map((a,y,A)=>`<span>${esc(q.x.slice(a,A[y+1]??z))}</span>`).join('')}</div>`:`<${x[1]==='h'?'h3':'p'} class="${x[1]}">${esc(u)}</${x[1]==='h'?'h3':'p'}>`}).join('')||'<p class="none"></p>';
   for(const[a,z,to]of q.k||[]){wrap(g,a,z,'ln');g.querySelectorAll('mark.ln:not([data-go])').forEach(e=>{e.dataset.go=b.id+':'+to;e.tabIndex=0;e.setAttribute('role','link')})}
   for(const h of S.hl)if(h.b===b.id&&h.s===n)wrap(g,h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
-  for(const[a,z]of spans(g.textContent,T))wrap(g,a,z,'q');
+  spans(g.textContent,T).forEach(([a,z],j)=>wrap(g,a,z,'q q'+j));now(d,b.id);
   g.style.minHeight='';H[n]=g.getBoundingClientRect().height;if(up)d.scrollTop+=H[n]-old};
- const go1=()=>{const g=d.querySelector(`[data-s="${t.s}"] .tx`);if(g)put(g)};go1();
+ d.put=put;const go1=()=>{const g=d.querySelector(`[data-s="${t.s}"] .tx`);if(g)put(g)};go1();
  if(t.y==null||t.w!==w){jump(d,t.s,-1);const g=d.querySelector(`[data-s="${t.s}"] .tx`);if(g)seek(g,t,t.s,d)}else d.scrollTop=t.y;t.y=d.scrollTop;t.w=w;track(i,t,b,d);
  obs[i]=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){put(e.target);obs[i].unobserve(e.target)}}),{root:d,rootMargin:'1200px 0px'});d.querySelectorAll('.tx').forEach(g=>obs[i].observe(g))};
 const hydrate=m=>{const o=[...m.o].sort((a,b)=>a[1]-b[1]);let j=-1;return{id:m.id,t:esc(m.t),s:esc(m.s),g:esc(m.g),r:m.p.length+" pagina's",o:m.o,m,c:m.p.map((p,i)=>{while(j+1<o.length&&o[j+1][1]<=i+1)j++;const t=j<0?'':o[j][0];return[String(i+1),esc(t),[{x:p.x}],t]})}};
@@ -255,7 +274,7 @@ const page=async(i,t,b,T,d,g,W)=>{const n=g.parentNode.dataset.s,key=[i,b.id,n,W
  for(const[it,x]of strs(tc)){const a=pdfjsLib.Util.transform(v.transform,it.transform),h=Math.hypot(a[2],a[3])||1,e=document.createElement('span');e.textContent=x;m.font=h+'px sans-serif';const w=m.measureText(it.str).width;e.style.cssText=`left:${a[4]}px;top:${a[5]-h*.85}px;font-size:${h}px;transform:rotate(${Math.atan2(a[1],a[0])}rad) scaleX(${w?it.width*v.scale/w:1})`;l.append(e)}
  g.replaceChildren(cv,l);
  for(const h of S.hl)if(h.b===b.id&&h.s===n)wrap(l,h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
- for(const[a,z]of spans(l.textContent,T))wrap(l,a,z,'q');
+ spans(l.textContent,T).forEach(([a,z],j)=>wrap(l,a,z,'q q'+j));now(d,b.id);
  for(const x of an){if(x.subtype!=='Link'||!(x.dest||/^https?:/.test(x.url||'')))continue;const[x1,y1,x2,y2]=v.convertToViewportRectangle(x.rect),e=document.createElement('a');e.className='lk';e.style.cssText=`left:${Math.min(x1,x2)}px;top:${Math.min(y1,y2)}px;width:${Math.abs(x2-x1)}px;height:${Math.abs(y2-y1)}px`;if(x.dest){e.setAttribute('role','link');e.tabIndex=0;e.setAttribute('aria-label','Ga naar verwijzing');e.onclick=async()=>{const q=await dest(doc,x.dest);if(q){S.f=i;go(b.id+':'+q)}}}else{e.href=x.url;e.target='_blank';e.rel='noopener';e.setAttribute('aria-label',x.url)}g.append(e)}
  seek(l,t,n,d)};
 /* Lido deelt boeken met een code als bestandsnaam: zoek dan een naam in de PDF zelf */
@@ -286,7 +305,7 @@ document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].fi
 $('pdf').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPdf(f)});
 const panes=()=>{$('panes').innerHTML=[0,1].filter(i=>!i||S.p[1]!=null).map(i=>`<div class="pane" data-pane="${i}"></div>`).join('');fill(0);fill(1);$('split').setAttribute('aria-pressed',S.p[1]!=null)};
 const look=()=>{document.body.dataset.look=S.look;document.documentElement.style.setProperty('--fs',S.fs+'px')};
-const all=()=>{look();side();tabs();panes();save()};
+const all=()=>{hits();look();side();tabs();panes();bar();save()};
 
 const narrow=()=>{if(innerWidth<=860&&open){open=false}};
 const place=(t,b,s,k)=>{t.b=b;t.s=s;t.k=k;t.y=null;t.lock=1;setTimeout(()=>{delete t.lock;save()},250)};
@@ -298,12 +317,14 @@ const menu=(btn,html)=>{const m=$('menu'),r=btn.getBoundingClientRect();m.innerH
 const lookHtml=()=>`<h3>Tekstgrootte</h3><div class="seg"><button data-fs="-1" aria-label="Kleiner">A−</button><button data-fs="1" aria-label="Groter">A+</button></div><h3>Pagina</h3><div class="seg">${['auto','licht','sepia','nacht'].map(l=>`<button data-look="${l}" aria-pressed="${S.look===l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>`;
 
 let pend=null;
-const edit=h=>{const d=$('dlg');d.innerHTML=`<h2>Markering</h2><blockquote>${esc(htext(h))}</blockquote><label for="nn">Notitie</label><textarea id="nn" placeholder="Wat wil je hierbij onthouden?">${esc(h.n||'')}</textarea><label for="nq">Vraag voor je oefenkaartje</label><textarea id="nq" placeholder="Bijvoorbeeld: wanneer is een go-around verplicht?">${esc(h.q||'')}</textarea><div class="duo"><button data-d="del">Verwijder</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;if(a==='del')S.hl=S.hl.filter(x=>x!==h);else{h.q=$('nq').value.trim();h.n=$('nn').value.trim()}d.close();all()};d.showModal()};
+const edit=h=>{const d=$('dlg');d.innerHTML=`<h2>${h.c==='lint'?'Bladwijzer':'Markering'}</h2><blockquote>${esc(htext(h))}</blockquote><label for="nn">Notitie</label><textarea id="nn" placeholder="Wat wil je hierbij onthouden?">${esc(h.n||'')}</textarea><label for="nq">Vraag voor je oefenkaartje</label><textarea id="nq" placeholder="Bijvoorbeeld: wanneer is een go-around verplicht?">${esc(h.q||'')}</textarea><div class="duo"><button data-d="del">Verwijder</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;if(a==='del')S.hl=S.hl.filter(x=>x!==h);else{h.q=$('nq').value.trim();h.n=$('nn').value.trim()}d.close();all()};d.showModal()};
 const editS=x=>{const[b,q]=x.split(':'),d=$('dlg');d.innerHTML=`<h2>Notitie bij ${bk(b).s} ${lab(b,q)}</h2><label for="ns">${sc(b,q)[1]}</label><textarea id="ns" placeholder="Typ je notitie">${esc(S.sn[x]||'')}</textarea><div class="duo"><button data-d="${S.sn[x]?'del':'no'}">${S.sn[x]?'Verwijder':'Annuleer'}</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;const v=$('ns').value.trim();if(a==='del'||a==='ok'&&!v)delete S.sn[x];else if(a==='ok')S.sn[x]=v;d.close();all()};d.showModal();$('ns').focus()};
-const selbox=()=>{const s=getSelection(),box=$('sel');pend=null;if(s.rangeCount&&!s.isCollapsed){const r=s.getRangeAt(0),p=(r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer).closest?.('.doc [data-k]');if(p){const pre=document.createRange();pre.selectNodeContents(p);pre.setEnd(r.startContainer,r.startOffset);const a=pre.toString().length;const z=p.contains(r.endContainer)?a+r.toString().length:p.textContent.length;if(z>a){const pane=p.closest('.pane');pend={b:tab(S.p[+pane.dataset.pane]).b,s:p.closest('section').dataset.s,k:+p.dataset.k,a,z};const q=r.getBoundingClientRect();box.innerHTML=['geel','blauw','roze'].map(c=>`<button class="dot ${c}" data-mk="${c}" aria-label="Markeer ${c}"><i></i></button>`).join('')+'<button data-mk="note">Notitie</button><button data-mk="card">Kaartje</button><button data-mk="find">Zoek</button>';box.hidden=false;box.style.left=Math.max(12,Math.min(q.left,innerWidth-box.offsetWidth-12))+'px';box.style.top=(q.bottom+70<innerHeight?q.bottom+12:Math.max(8,q.top-70))+'px';return}}}box.hidden=true};
-let st;document.addEventListener('selectionchange',()=>{clearTimeout(st);st=setTimeout(selbox,180)});
-$('sel').addEventListener('pointerdown',e=>e.preventDefault());
-$('sel').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!pend)return;const m=b.dataset.mk,p=pend;getSelection().removeAllRanges();$('sel').hidden=true;if(m==='find'){S.q=htext(p).trim();S.ex=true;S.scope='all';S.view='find';open=true;all();return}const h={id:Date.now(),...p,c:m==='card'||m==='note'?'geel':m,q:''};S.hl.push(h);all();if(m==='card'||m==='note'){edit(h);$(m==='card'?'nq':'nn').focus()}});
+const selbox=()=>{const s=getSelection(),box=$('sel');pend=null;if(s.rangeCount&&!s.isCollapsed){const r=s.getRangeAt(0),p=(r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer).closest?.('.doc [data-k]');if(p){const pre=document.createRange();pre.selectNodeContents(p);pre.setEnd(r.startContainer,r.startOffset);const a=pre.toString().length;const z=p.contains(r.endContainer)?a+r.toString().length:p.textContent.length;if(z>a){const pane=p.closest('.pane');pend={b:tab(S.p[+pane.dataset.pane]).b,s:p.closest('section').dataset.s,k:+p.dataset.k,a,z};const q=r.getBoundingClientRect();box.innerHTML=['geel','blauw','roze'].map(c=>`<button class="dot ${c}" data-mk="${c}" aria-label="Markeer ${c}"><i></i></button>`).join('')+`<button data-mk="lint" class="lk2">${ic('star')}Bladwijzer</button>`+'<button data-mk="note">Notitie</button><button data-mk="card">Kaartje</button><button data-mk="find">Zoek</button>';box.hidden=false;document.body.classList.add('picking');if(!touch){box.style.left=Math.max(12,Math.min(q.left,innerWidth-box.offsetWidth-12))+'px';box.style.top=(q.bottom+70<innerHeight?q.bottom+12:Math.max(8,q.top-70))+'px'}return}}}box.hidden=true;document.body.classList.remove('picking')};
+/* op de iPad staat dit menu vast onderin, want Apple toont zijn eigen menu bij de tekst */
+const touch=navigator.maxTouchPoints>0;if(touch)$('sel').classList.add('dock');
+let st,hold=false;document.addEventListener('selectionchange',()=>{if(hold)return;clearTimeout(st);st=setTimeout(selbox,180)});
+$('sel').addEventListener('pointerdown',e=>{e.preventDefault();hold=true;clearTimeout(st);setTimeout(()=>{if(hold){hold=false;selbox()}},1500)});
+$('sel').addEventListener('click',e=>{hold=false;const b=e.target.closest('[data-mk]');if(!b||!pend)return;const m=b.dataset.mk,p=pend;getSelection().removeAllRanges();$('sel').hidden=true;document.body.classList.remove('picking');if(m==='find'){S.q=htext(p).trim();S.ex=true;S.scope='all';S.view='find';open=true;all();return}const h={id:Date.now(),...p,c:m==='card'||m==='note'?'geel':m,q:''};S.hl.push(h);all();if(m==='card'||m==='note'){edit(h);$(m==='card'?'nq':'nn').focus()}});
 
 document.addEventListener('click',e=>{if(open&&innerWidth<=860&&e.target.closest('#main')){open=false;side();return}
  const el=e.target.closest('button,a,mark.h,mark.ln'),D=el?.dataset||{},pn=e.target.closest('.pane');
@@ -313,8 +334,12 @@ document.addEventListener('click',e=>{if(open&&innerWidth<=860&&e.target.closest
  if(D.link){go(D.link);return}
  if(D.h&&getSelection().isCollapsed){edit(S.hl.find(h=>h.id===+D.h));return}
  if(D.fmt){setFmt(cur(),D.fmt,D.pg);return}
- if(D.go){go(D.go,D.k??-1);return}
- if(D.new){go(D.new,-1,true);return}
+ if((D.go||D.new)&&el.closest('#res')){const n=hits(),[b,p]=(D.go||D.new).split(':');if(n)n.i=n.H.findIndex(h=>h.b===b&&h.n===p)}
+ if(D.step){step(+D.step);return}
+ if(D.do==='res'){open=!open||innerWidth>860;side();bar();return}
+ if(D.do==='nohits'){S.view='toc';all();return}
+ if(D.go){want=+D.hid||0;go(D.go,D.k??-1);return}
+ if(D.new){go(D.new,el.closest('#res')?0:-1,true);return}
  if(D.tab){pick(+D.tab);return}
  if(D.close){shut(+D.close);return}
  if(D.view){S.view=D.view;all();return}
@@ -339,7 +364,7 @@ document.addEventListener('click',e=>{if(open&&innerWidth<=860&&e.target.closest
  if(el.id==='look'){menu(el,lookHtml());return}
  if(el.id==='split'){if(S.p[1]!=null){S.p=[S.p[S.f],null];S.f=0}else{const o=S.tabs.find(t=>t.id!==S.p[0]);if(o)S.p[1]=o.id;else if(cur()){const c=cur(),t={id:S.n++,b:c.b,s:c.s,h:[[c.b,c.s]],i:0};S.tabs.push(t);S.p[1]=t.id}else return;S.f=1;narrow()}all()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset?.link||e.target.matches?.('mark.ln')))e.target.click();if((e.metaKey||e.ctrlKey)&&e.key==='f'){e.preventDefault();open=true;S.view='find';all();$('q').select()}if(e.key==='Escape')$('menu').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset?.link||e.target.matches?.('mark.ln')))e.target.click();if((e.metaKey||e.ctrlKey)&&e.key==='f'){e.preventDefault();open=true;S.view='find';all();$('q').select()}if(e.key==='Enter'&&e.target.id==='q'&&!e.isComposing){e.preventDefault();e.target.blur();clearTimeout(qt);step(e.shiftKey?-1:1)}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='g'){e.preventDefault();step(e.shiftKey?-1:1)}if(e.key==='Escape')$('menu').hidden=true});
 /* zoekt een nieuwe versie; boeken en notities blijven staan */
 const refresh=async()=>{const b=$('refresh'),say=t=>{$('upd').textContent=t};save();b.disabled=true;say('Zoeken naar update');let g;
  try{g=await navigator.serviceWorker?.getRegistration()}catch(e){}
@@ -351,7 +376,7 @@ const refresh=async()=>{const b=$('refresh'),say=t=>{$('upd').textContent=t};sav
  catch(e){say(navigator.onLine?'Nu geen update beschikbaar':'Geen internet, je kunt gewoon doorlezen')}
  b.disabled=false};
 $('refresh').addEventListener('click',refresh);
-let qt;$('panel').addEventListener('input',e=>{if(e.target.id==='lf'){lf=e.target.value;$('tree').innerHTML=tree()}if(e.target.id==='q'){S.q=e.target.value;more={};results();clearTimeout(qt);qt=setTimeout(()=>{fill(0);fill(1);save()},200)}});
+let qt;$('panel').addEventListener('input',e=>{if(e.target.id==='lf'){lf=e.target.value;$('tree').innerHTML=tree()}if(e.target.id==='q'){S.q=e.target.value;more={};results();clearTimeout(qt);qt=setTimeout(()=>{hits();fill(0);fill(1);bar();save()},200)}});
 $('panel').addEventListener('change',e=>{const i=e.target.id;if(i==='tit'||i==='ex'){S[i]=e.target.checked;all()}if(i==='gp'){const c=cur(),n=Math.round(+e.target.value);if(n>=1&&n<=bk(c.b).c.length)go(c.b+':'+n)}if(i==='exam'){S.exam=e.target.value;side();save()}});
 $('toggle').innerHTML=ic('side');$('add').innerHTML=ic('plus');$('split').innerHTML=ic('split');$('look').innerHTML='<b aria-hidden="true">Aa</b>';
 (async()=>{try{P=(await tx('readonly',m=>m.getAll())).map(hydrate)}catch(e){}rebuild();all()})();
