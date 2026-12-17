@@ -72,7 +72,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .crumb button:disabled{opacity:.3}.crumb .on{color:var(--acc)}.crumb .on svg{fill:currentColor}
 .doc{flex:1;overflow-y:auto;padding:22px clamp(16px,4vw,52px) 45vh;font-size:var(--fs);position:relative}
 .doc>*{max-width:680px;margin-inline:auto}
-.doc h1{font-size:1.75em;line-height:1.1;margin-block:0 .25em}.doc .rev{color:var(--dim);font-size:.88em;margin-bottom:2em}
+.doc .disc{background:light-dark(#fde3dc,#4d1f14);color:light-dark(#5c1606,#ffd9cd);padding:.7em 1em;border-radius:8px;margin-bottom:1.4em}.doc h1{font-size:1.75em;line-height:1.1;margin-block:0 .25em}.doc .rev{color:var(--dim);font-size:.88em;margin-bottom:2em}
 .doc h2{font-size:1.2em;line-height:1.25;margin-block:1.9em .5em;display:flex;gap:.7em;scroll-margin-top:12px}.doc h2 i{font-style:normal;color:var(--acc);flex:none}
 .doc p{margin-block:0 .8em}.doc .li{padding-left:1.3em;position:relative;margin-bottom:.45em}.doc .li::before{content:"";position:absolute;left:.3em;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .doc .warn{background:var(--soft);padding:.8em 1em;border-radius:8px;font-weight:700}
@@ -109,7 +109,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
 <aside id="side">
   <div id="nav" role="tablist"></div>
   <div id="panel"></div>
-  <div id="foot">De voorbeeldboeken bevatten verzonnen tekst. Gebruik voor een vlucht altijd de officiële boeken.</div>
+  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.</div>
 </aside>
 <main id="main">
   <div id="top">
@@ -190,7 +190,7 @@ const snip=(r,T)=>{if(S.tit||!r.c)return{k:-1,sn:''};const L=r.c[2].map(plain),k
 const row=(b,s,top,sub='',on='')=>`<div class="row ${on}"><button data-go="${b}:${s}">${top}${sub?`<small>${sub}</small>`:''}</button><button class="ic" data-new="${b}:${s}" aria-label="Open in nieuw tabblad">${ic('tabnew')}</button></div>`;
 /* onderwerpen: "Vliegtuigtype/Systemen" wordt een map met submap */
 let lf='';const parts=g=>g.split('/').map(x=>x.trim()).filter(Boolean);
-const bookRow=b=>{const h=row(b.id,b.c[0][0],`<b>${b.s}</b> ${b.t===b.s?'':b.t}`,b.r,cur()?.b===b.id?'on':'');return b.o?h.replace(/<\/div>$/,`<button class="ic" data-book="${b.id}" aria-label="Boek bewerken">${ic('pen')}</button></div>`):h};
+const bookRow=b=>{const h=row(b.id,b.c[0][0],`<b>${b.s}</b> ${b.t===b.s?'':b.t}`,b.o?b.r:'Voorbeeld, geen officiële bron',cur()?.b===b.id?'on':'');return b.o?h.replace(/<\/div>$/,`<button class="ic" data-book="${b.id}" aria-label="Boek bewerken">${ic('pen')}</button></div>`):h};
 const tree=()=>{const root={k:new Map(),b:[]},f=esc(lf.trim()).toLowerCase();let any=0;
  for(const b of B){if(f&&!(b.t+' '+b.s+' '+b.g).toLowerCase().includes(f))continue;any=1;let n=root,p='';for(const x of parts(b.g)){p=p?p+'/'+x:x;if(!n.k.has(x))n.k.set(x,{p,x,k:new Map(),b:[]});n=n.k.get(x)}n.b.push(b)}
  const cnt=n=>n.b.length+[...n.k.values()].reduce((a,c)=>a+cnt(c),0);
@@ -219,7 +219,7 @@ const block=(x,k)=>{const c=x[0]==='~',y=c?x.slice(1):x,w=y[0]==='*'&&y[1]===' '
 const crumb=i=>{const t=tab(S.p[i]),e=document.querySelector(`[data-pane="${i}"] .crumb`);if(!t||!e)return;const id=t.b+':'+t.s;e.innerHTML=`<button class="ic" data-hist="-1" aria-label="Vorige plek" ${t.i?'':'disabled'}>${ic('back')}</button><button class="ic" data-hist="1" aria-label="Volgende plek" ${t.i<t.h.length-1?'':'disabled'}>${ic('fwd')}</button><button class="ic" data-do="hist" aria-label="Geschiedenis">${ic('clock')}</button><span>${bk(t.b).t}, ${lab(t.b,t.s)} ${sc(t.b,t.s)[1]}</span><button class="ic ${S.bm.includes(id)?'on':''}" data-do="star" aria-label="Bladwijzer" aria-pressed="${S.bm.includes(id)}">${ic('star')}</button>`};
 const jump=(d,s,k)=>{const h=d.querySelector(`[data-s="${s}"]`);if(!h)return;const e=k>=0?h.querySelector(`[data-k="${k}"]`):null;d.scrollTop=h.offsetTop-14;if(e&&e.offsetTop-d.scrollTop>d.clientHeight*.7)d.scrollTop=e.offsetTop-d.clientHeight*.3};
 const fill=i=>{const t=tab(S.p[i]),p=document.querySelector(`[data-pane="${i}"]`);if(!p)return;if(!t){p.innerHTML='<div class="empty"><p>Kies een tabblad of open een boek met de plusknop.</p></div>';return}
- const b=bk(t.b),T=S.view==='find'?terms():[];obs[i]?.disconnect();if(b.o){fillPdf(i,t,p,b,T);return}p.innerHTML=`<div class="crumb"></div><div class="doc" tabindex="0"><h1>${b.t}</h1><p class="rev">${b.r}. Een streep in de kantlijn betekent gewijzigd.</p>${b.c.map(c=>{const id=b.id+':'+c[0],d=S.dn.includes(id);return`<section data-s="${c[0]}"><h2><i>${c[0]}</i><span>${c[1]}</span></h2>${c[2].map(block).join('')}${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><button class="done ${d?'on':''}" data-done="${id}" aria-pressed="${d}">${d?ic('check')+'Geleerd':'Markeer als geleerd'}</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('')}</div>`;
+ const b=bk(t.b),T=S.view==='find'?terms():[];obs[i]?.disconnect();if(b.o){fillPdf(i,t,p,b,T);return}p.innerHTML=`<div class="crumb"></div><div class="doc" tabindex="0"><p class="disc"><b>Geen officiële bron.</b> Dit voorbeeldboek bevat verzonnen tekst. Gebruik het niet om te leren of te vliegen.</p><h1>${b.t}</h1><p class="rev">${b.r}. Een streep in de kantlijn betekent gewijzigd.</p>${b.c.map(c=>{const id=b.id+':'+c[0],d=S.dn.includes(id);return`<section data-s="${c[0]}"><h2><i>${c[0]}</i><span>${c[1]}</span></h2>${c[2].map(block).join('')}${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><button class="done ${d?'on':''}" data-done="${id}" aria-pressed="${d}">${d?ic('check')+'Geleerd':'Markeer als geleerd'}</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('')}</div>`;
  crumb(i);const d=p.querySelector('.doc');
  for(const h of S.hl.filter(h=>h.b===b.id))wrap(d.querySelector(`[data-s="${h.s}"] [data-k="${h.k}"]`),h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
  if(T.length)d.querySelectorAll('h2 span,p[data-k]').forEach(e=>{for(const[a,z]of spans(e.textContent,T))wrap(e,a,z,'q')});

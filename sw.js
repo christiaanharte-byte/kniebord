@@ -1,5 +1,5 @@
 // Bewaart alleen de app zelf. Boeken en notities staan in de opslag van het apparaat.
-const V='kniebord-2',CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const V='kniebord-3',CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const LIB=['pdf.min.js','pdf.worker.min.js'],APP=['./','manifest.webmanifest','icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(V);await c.addAll(APP.map(u=>new Request(u,{cache:'reload'})));
