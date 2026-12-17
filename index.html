@@ -103,6 +103,8 @@ dialog .duo button{background:var(--soft);font-weight:700}dialog .duo .pri{backg
 .html .acts{margin-top:.6em;align-items:center;gap:0}.html .acts span{color:var(--dim);font-size:14px;margin-right:auto}.html .acts .done{border:0;color:var(--acc);font-size:14px;padding:0 10px}.html .acts svg{width:17px;height:17px}.html .rev{margin-bottom:1.4em}.html section{border-top:1px solid var(--line);padding:1.2em 0}.tx{display:flow-root}.tx p{overflow-wrap:break-word}.tx .h1{font-size:1.5em;line-height:1.15;margin:.8em 0 .5em}.tx .h2{font-size:1.22em;line-height:1.25;margin:1.1em 0 .4em}.tx .h3{font-size:1.04em;line-height:1.35;margin:1.2em 0 .3em}.tx .l{padding-left:1.4em;text-indent:-1.1em;margin-bottom:.4em}.tx .n{background:var(--soft);border-radius:8px;padding:.7em .9em}.tx .w{display:none}
 .tx .x{display:none}.tx .y{font-size:13px;line-height:1.5;color:var(--dim);margin:0 0 .7em}.tx .y span{margin-right:.7em}
 .t{display:grid;column-gap:1.1em;margin:.5em 0 1.1em;overflow-x:auto}.t span{padding:.38em 0;overflow-wrap:break-word}.t i{grid-column:1/-1;border-top:1px solid var(--line);height:0;align-self:start}
+.c{position:relative;background:#fff;margin:.9em 0 58px;cursor:zoom-in;outline:1px solid var(--line);outline-offset:3px}.c canvas{display:block;width:100%;height:100%}.c .raw{font-size:4px;overflow:hidden;color:transparent}.c .ic{position:absolute;right:0;top:calc(100% + 8px);width:40px;min-height:40px;background:#00466e;color:#fff;border-radius:50%;box-shadow:0 2px 8px #0005}.c .ic svg{width:19px;height:19px}.d{display:none}.doc .tl mark.ln{color:transparent;text-decoration:none;cursor:pointer}
+dialog.wide{width:calc(100vw - 24px);max-width:1300px}.zoom{overflow:auto;max-height:70vh;background:#fff}.zoom canvas{display:block}
 .doc mark.st{background:none}.st.b,.st.bi{font-weight:700}.st.i,.st.bi{font-style:italic}
 .doc mark.ln{background:none;color:light-dark(#0b5f8a,#7cc7ee);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pdf{background:var(--soft)}.pdf.doc{padding-inline:16px;overflow:auto}.pdf.doc>section{max-width:none;margin-bottom:26px}
@@ -121,7 +123,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
 <aside id="side">
   <div id="nav" role="tablist"></div>
   <div id="panel"></div>
-  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 2.1</b><span id="upd" role="status">17 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
+  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 2.2</b><span id="upd" role="status">17 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
 </aside>
 <main id="main">
   <div id="top">
@@ -140,7 +142,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
 <input type="file" id="pdf" accept="application/pdf,.pdf" multiple hidden aria-label="PDF kiezen">
 <script>
 {
-const I={book:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5M20 19v2H6"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',learn:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/>',side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>',back:'<path d="m14 6-6 6 6 6"/>',fwd:'<path d="m10 6 6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',star:'<path d="M7 3h10v18l-5-4.500-5 4.500z"/>',check:'<path d="m5 12 5 5 9-10"/>',tabnew:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'};
+const I={zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5M20 19v2H6"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',learn:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/>',side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>',back:'<path d="m14 6-6 6 6 6"/>',fwd:'<path d="m10 6 6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',star:'<path d="M7 3h10v18l-5-4.500-5 4.500z"/>',check:'<path d="m5 12 5 5 9-10"/>',tabnew:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const $=i=>document.getElementById(i);
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.body.classList.add('app');
@@ -235,7 +237,7 @@ const opendoc=id=>docs[id]||(docs[id]=(async()=>{const L=await lib(),data=await 
 const strs=c=>c.items.filter(i=>i.str!==undefined).map(i=>[i,i.str+(i.hasEOL&&!/[-\s]$/.test(i.str)?' ':'')]);
 /* HTML-weergave. Per pagina: b = blokken [begin, soort, ...], k = links [begin, eind, pagina], i = vet/cursief [begin, eind, stijl].
    De tekst blijft letterlijk gelijk aan p.x, zodat markeringen in PDF en HTML op dezelfde plek staan. */
-const LV=2;
+const LV=3;
 const fonts=async(g,tc,F)=>{const N=[...new Set(tc.items.map(i=>i.fontName).filter(Boolean))].filter(n=>!(n in F));if(!N.length)return;N.forEach(n=>F[n]='');
  try{await g.getOperatorList();await Promise.all(N.map(n=>Promise.race([new Promise(ok=>g.commonObjs.get(n,f=>{const q=f?.name||'';F[n]=(/bold|black|heavy|semib|demi/i.test(q)||f?.bold?'b':'')+(/ital|obliq/i.test(q)||f?.italic?'i':'');ok()})),new Promise(ok=>setTimeout(ok,1500))])))}catch(e){}};
 const lines=(S,F)=>{let o=0,l=null;const L=[],I=[];for(const[i,x]of S){const t=i.transform,h=Math.hypot(t[2],t[3])||1,w=Math.abs(Math.sin(2*Math.atan2(t[1],t[0])))>.1,X=t[4],Y=t[5],tx=i.str.trim(),f=F[i.fontName]||'';
@@ -254,21 +256,38 @@ const running=R=>{const Y={},edge=(q,p)=>q.y>p.h*.84||q.y<p.h*.12,at=(q,p)=>q.y>
   for(const q of E){if(!edge(q,p)||!ok.has(at(q,p))){if(y0===null)y0=q.y}if(y0!==null&&Math.abs(q.y-y0)>1&&(top?q.y<y0:q.y>y0))break;if(edge(q,p)&&ok.has(at(q,p)))M.set(q,Y[at(q,p)].K[lkey(q)]>=3?'x':'y')}}
  return q=>M.get(q)||''};
 const BUL=/^\s*([•●▪■◦○–*-]|\(?\d{1,2}[.)]|\(?[a-z][.)])\s*$/i;
-const blocks=(L,body,kind)=>{const B=[];let k='',p=null,T=null;
- const close=()=>{if(!T)return;const C=T.cols,R=[...C].sort((a,b)=>a.x-b.x);T.out.push(T.cells.map(c=>[c.s,R.indexOf(C[c.c])+1,c.r]),R.map(c=>Math.round(Math.max(c.r-c.x,T.h*2.2))),T.rules);T=null};
+const ruled=async(g,p)=>{const O=pdfjsLib.OPS,U=pdfjsLib.Util,{fnArray:F,argsArray:A}=await g.getOperatorList(),H=[],V=[];let m=[1,0,0,1,0,0],path=[];const st=[];
+ const seg=(a,b,c,d)=>{const[x1,y1]=U.applyTransform([a,b],m),[x2,y2]=U.applyTransform([c,d],m),w=Math.abs(x2-x1),h=Math.abs(y2-y1);if(h<1.5&&w>6)path.push([Math.min(x1,x2),(y1+y2)/2,Math.max(x1,x2),0]);else if(w<1.5&&h>4)path.push([(x1+x2)/2,Math.min(y1,y2),Math.max(y1,y2),1])};
+ const paint=new Set([O.stroke,O.closeStroke,O.fillStroke,O.eoFillStroke,O.closeFillStroke,O.closeEOFillStroke]),fill=new Set([O.fill,O.eoFill]);let big=[];
+ for(let i=0;i<F.length;i++){const f=F[i],a=A[i];
+  if(f===O.save)st.push(m);else if(f===O.restore)m=st.pop()||m;else if(f===O.transform)m=U.transform(m,a);else if(f===O.paintFormXObjectBegin){st.push(m);if(a[0])m=U.transform(m,a[0])}else if(f===O.paintFormXObjectEnd)m=st.pop()||m;
+  else if(f===O.constructPath){let j=0,x=0,y=0,sx=0,sy=0;const c=a[1];for(const o of a[0]){if(o===O.rectangle){const[X,Y,w,h]=[c[j],c[j+1],c[j+2],c[j+3]];j+=4;const[p1,q1]=U.applyTransform([X,Y],m),[p2,q2]=U.applyTransform([X+w,Y+h],m);if(Math.abs(q2-q1)<2.5||Math.abs(p2-p1)<2.5){if(Math.abs(q2-q1)<Math.abs(p2-p1))seg(X,Y+h/2,X+w,Y+h/2);else seg(X+w/2,Y,X+w/2,Y+h)}else big.push([X,Y,w,h])}
+    else if(o===O.moveTo){x=sx=c[j++];y=sy=c[j++]}else if(o===O.lineTo){seg(x,y,c[j],c[j+1]);x=c[j++];y=c[j++]}else if(o===O.curveTo){x=c[j+4];y=c[j+5];j+=6}else if(o===O.curveTo2||o===O.curveTo3){x=c[j+2];y=c[j+3];j+=4}else if(o===O.closePath){seg(x,y,sx,sy);x=sx;y=sy}}}
+  else if(paint.has(f)||fill.has(f)||f===O.endPath){if(f!==O.endPath){if(paint.has(f))for(const[X,Y,w,h]of big){seg(X,Y,X+w,Y);seg(X,Y+h,X+w,Y+h);seg(X,Y,X,Y+h);seg(X+w,Y,X+w,Y+h)}for(const q of path)(q[3]?V:H).push(q)}path=[];big=[]}}
+ /* lijnen die elkaar raken horen bij dezelfde tabel */
+ const B=[...H.map(q=>[q[0],q[1],q[2],q[1]]),...V.map(q=>[q[0],q[1],q[0],q[2]])],N=B.length;if(N<3||N>6000)return[];const up=B.map((_,i)=>i),root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},e=3;
+ for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=B[i],b=B[j];if(a[0]<=b[2]+e&&b[0]<=a[2]+e&&a[1]<=b[3]+e&&b[1]<=a[3]+e)up[root(i)]=root(j)}
+ /* tabellen met alleen horizontale lijnen: zelfde breedte, onder elkaar */
+ const boxed=new Set(V.map((_,i)=>root(H.length+i))),hs=H.map((q,i)=>[q,i]).filter(([,i])=>!boxed.has(root(i))).sort((a,b)=>b[0][1]-a[0][1]);for(let i=0;i<hs.length;i++)for(let j=i+1;j<hs.length&&hs[i][0][1]-hs[j][0][1]<110;j++){const a=hs[i][0],b=hs[j][0];if(a[2]-a[0]>120&&Math.abs(a[0]-b[0])<4&&Math.abs(a[2]-b[2])<4)up[root(hs[i][1])]=root(hs[j][1])}
+ const C={};B.forEach((b,i)=>{(C[root(i)]=C[root(i)]||[]).push([b,i<H.length])});const uniq=v=>{v.sort((a,b)=>a-b);let n=0,l=-99;for(const x of v)if(x-l>4){n++;l=x}return n};
+ return Object.values(C).map(c=>{const X=[Math.min(...c.map(q=>q[0][0])),Math.min(...c.map(q=>q[0][1])),Math.max(...c.map(q=>q[0][2])),Math.max(...c.map(q=>q[0][3]))];return{b:X,h:uniq(c.filter(q=>q[1]).map(q=>q[0][1])),v:uniq(c.filter(q=>!q[1]).map(q=>q[0][0]))}}).filter(q=>{const w=q.b[2]-q.b[0],h=q.b[3]-q.b[1];return w>70&&h>14&&(q.h>=3||q.v>=3)&&!(q.v<=2&&q.h<3)&&!(h>p.h*.85&&q.h<4)}).map(q=>q.b)};
+const inside=(q,z)=>{const g=q.g[0],x=(g.x+Math.min(g.r,g.x+40))/2;return x>z[0]-2&&x<z[2]+2&&q.y>z[1]-3&&q.y<z[3]+2};
+const blocks=(L,body,kind,Z=[])=>{const B=[],used=new Set();let k='',p=null,T=null;
+ const close=()=>{if(!T)return;const C=T.cols,edge=Math.max(...C.map(c=>c.x)),lc=T.cells.filter(c=>C[c.c].x===edge),toc=lc.filter(c=>/^\s*[A-Z]{0,3}[-.]?\d+([-.]\d+)*\s*$/.test(c.t)).length>=lc.length*.7;if(C.length>2&&T.rules.length>1&&!toc){T.out[1]='c';T.out.push(T.box.map((v,i)=>v+[-4,-5,4,4][i]));T=null;return}const R=[...C].sort((a,b)=>a.x-b.x);T.out.push(T.cells.map(c=>[c.s,R.indexOf(C[c.c])+1,c.r]),R.map(c=>Math.round(Math.max(c.r-c.x,T.h*2.2))),T.rules);T=null};
  const col=(g,h)=>{let c=T.cols.findIndex(q=>Math.abs(q.x-g.x)<h*1.3);if(c<0){const O=T.cols.map((q,i)=>[q,i]).filter(([q])=>g.x<q.r&&g.r>q.x);if(O.length===1)c=O[0][1]}return c};
  const put=(q,first)=>{const J=q.g.map(g=>{let c=col(g,q.h);if(c<0){T.cols.push({x:g.x,r:g.r});c=T.cols.length-1}else{const C=T.cols[c];C.r=Math.max(C.r,g.r);C.x=Math.min(C.x,g.x)}return c}),left=Math.min(...T.cols.map(c=>c.x)),at=c=>T.cols[c].x,last=T.cells[T.cells.length-1];
   const fresh=first||at(J[0])<left+q.h*1.3||Math.abs(p.y-q.y)>q.h*2.4;
   if(fresh){T.row++;T.y=q.y;T.rules.push(T.row)}else if(J.length===1){if(last.c===J[0])return;if(!(at(J[0])>at(last.c)&&!T.cells.some(c=>c.r===T.row&&c.c===J[0])))T.row++}else T.row++;
-  J.forEach((c,i)=>{const e=T.cells[T.cells.length-1];if(!(e&&e.r===T.row&&e.c===c))T.cells.push({s:q.g[i].s,c,r:T.row})})};
- for(const q of L){const G=q.g,big=q.h>body*1.15,t=q.t.trim();
+  J.forEach((c,i)=>{const e=T.cells[T.cells.length-1];if(!(e&&e.r===T.row&&e.c===c))T.cells.push({s:q.g[i].s,c,r:T.row,t:q.g[i].t})});T.box=[Math.min(T.box[0],q.g[0].x),Math.min(T.box[1],q.y-q.h*.25),Math.max(T.box[2],...q.g.map(g=>g.r)),Math.max(T.box[3],q.y+q.h*.85)]};
+ for(const q of L){const zi=Z.findIndex(z=>inside(q,z));if(zi>=0){close();const n='c'+zi;if(k!==n&&!(k==='d'&&used.has(zi)))B.push(used.has(zi)?[q.s,'d']:[q.s,'c',Z[zi].map((v,i)=>v+[-3,-3,3,3][i])]);k=used.has(zi)&&k!==n?'d':n;used.add(zi);p=null;continue}
+  const G=q.g,big=q.h>body*1.15,t=q.t.trim();
   const rk=kind(q);if(rk||q.w){close();const n=rk||'w',e=B[B.length-1];if(k===n)e[2].push(...G.map(g=>g.s));else B.push([q.s,n,G.slice(1).map(g=>g.s)]);k=n;p=null;continue}
   const num=/^\s*\d{1,2}(\.\d{1,2}){0,6}\.?\s*$/.test(G[0].t),bul=G.length===2&&BUL.test(G[0].t)&&!(num&&q.b>=q.n*.9);
   const head=t.length<140&&(G.length===1||G.length===2&&num)&&(big||q.b>=q.n*.9&&t.length<100&&!/[,;]$/.test(t)||G.length===1&&/^\d{1,2}(\.\d{1,2}){1,5}\.?\s+[A-Z]/.test(t)&&t.length<90&&!/\.{3}|\s\d+$|[.;,]$/.test(t));
   if(T){const dy=p.y-q.y,left=Math.min(...T.cols.map(x=>x.x));let c=G.length>1?0:col(G[0],q.h);
    /* losse cel rechts van de rij, zoals een paginanummer na een afgebroken titel */
    if(c<0&&G.length===1&&G[0].x>Math.max(...T.cols.map(x=>x.r))&&q.y<T.y+q.h*.6&&dy<q.h*.6){T.cols.push({x:G[0].x,r:G[0].r});c=T.cols.length-1}if(dy>-q.h*3&&dy<q.h*4.5&&(G.length>1&&!bul&&!(head&&big)||G.length===1&&c>=0&&T.cols[c].x>left+q.h*1.3)){put(q);p=q;continue}close();k='t'}
-  if(!head&&!bul&&G.length>1){const e=[q.s,'t'];B.push(e);T={out:e,cols:[],cells:[],rules:[],row:0,h:q.h};put(q,true);k='t';p=q;continue}
+  if(!head&&!bul&&G.length>1){const e=[q.s,'t'];B.push(e);T={out:e,cols:[],cells:[],rules:[],row:0,h:q.h,box:[1e9,1e9,-1e9,-1e9]};put(q,true);k='t';p=q;continue}
   const rt=q.h/body,n=head?rt>1.4?'h1':rt>1.15?'h2':'h3':/^(note|warning|caution|attention)\b/i.test(t)?'n':bul||/^\s*([•●▪■◦○–*-]|\(?\d{1,2}[.)]|\(?[a-z][.)])\s/.test(q.t)?'l':'p',dy=p?p.y-q.y:-1;
   const cont=dy>0&&dy<q.h*1.75&&Math.abs(q.h-p.h)<p.h*.12&&(n==='p'?'pln'.includes(k):head&&n===k&&!num&&!/^\d+(\.\d+)+/.test(t));
   if(!cont){B.push([q.s,n]);k=n}p=q}
@@ -278,9 +297,12 @@ const analyse=async(doc,tick,stopped)=>{const F={},R=[],size={};
  for(let n=1;n<=doc.numPages;n++){if(stopped())return null;const g=await doc.getPage(n),v=g.getViewport({scale:1}),tc=await g.getTextContent(),S=strs(tc);await fonts(g,tc,F);const{L,I}=lines(S,F);
   R.push({x:S.map(q=>q[1]).join(''),w:v.width,h:v.height,k:await links(doc,g,S),i:I,L});
   for(const q of L){const z=Math.round(q.h*2)/2;size[z]=(size[z]||0)+q.n}
-  g.cleanup();if(n%8===1)tick(n)}
+  g.cleanup();if(n%8===1)tick(n/2)}
  const body=+(Object.entries(size).sort((a,b)=>b[1]-a[1])[0]||[10])[0];R.forEach(p=>p.L.forEach(q=>{q.big=q.h>body*1.15}));const kind=running(R);
- for(const p of R)p.b=blocks(p.L,body,q=>kind(q,p));for(const p of R)delete p.L;return R};
+ for(let n=1;n<=R.length;n++){if(stopped())return null;const p=R[n-1],L=p.L.filter(q=>!q.w&&!kind(q));let Z=[];
+  if(L.some(q=>q.g.length>1||q.g[0].x>p.w*.4)){const g=await doc.getPage(n);try{Z=(await ruled(g,p)).filter(z=>{const I=p.L.filter(q=>inside(q,z)),x=I.filter(q=>kind(q)).length;return I.length>x&&x<=I.length/2})}catch(e){}g.cleanup()}
+  if(n%8===1)tick((R.length+n)/2);p.b=blocks(p.L,body,kind,Z)}
+ for(const p of R)delete p.L;return R};
 const links=async(doc,g,S)=>{const K=[],A=S.map(q=>q[1]).join('');for(const x of await g.getAnnotations()){if(x.subtype!=='Link'||!x.dest)continue;let o=0,a=-1,z=-1;const[x1,y1,x2,y2]=x.rect;for(const[i,s]of S){const X=i.transform[4],m=i.transform[5]+Math.hypot(i.transform[2],i.transform[3])*.3;if(i.str.trim()&&m>y1&&m<y2&&i.width&&X<x2&&X+i.width>x1){const f=v=>Math.round(Math.max(0,Math.min(1,(v-X)/i.width))*i.str.length);const p=f(x1),q=f(x2);if(q>p){if(a<0)a=o+p;z=o+q}}o+=s.length}if(z>a&&a>=0){while(a&&/\w/.test(A[a-1])&&/\w/.test(A[a]))a--;while(z<A.length&&/\w/.test(A[z-1])&&/\w/.test(A[z]))z++;const n=await dest(doc,x.dest);if(n)K.push([a,z,n])}}return K};
 let busy=false;
 const toText=async id=>{const m=P.find(b=>b.id===id).m;if(m.lv===LV)return true;if(busy||$('dlg').open)return false;busy=true;const D=$('dlg');let stop=false;D.oncancel=()=>{stop=true};D.onclick=e=>{if(e.target.dataset?.d)stop=true};D.innerHTML='<h2>HTML-weergave maken</h2><p>Dit gebeurt één keer per boek, op dit apparaat.</p><progress max="1" value="0"></progress><button class="ghost" data-d="no">Stop</button>';D.showModal();let ok=false;
@@ -288,20 +310,34 @@ const toText=async id=>{const m=P.find(b=>b.id===id).m;if(m.lv===LV)return true;
 const upgrade=async t=>{if(busy)return;if(!await toText(t.b))for(const q of S.tabs)if(q.b===t.b)q.m='pdf';all()};
 const setFmt=async(t,m,n)=>{if(m==='html'&&!await toText(t.b))return;if(n)t.s=String(n);t.m=S.dm=m;t.y=null;t.k=-1;all()};
 let want=0;
-const seek=(l,t,n,d)=>{if(n===t.s&&t.k>=0){const h=nav?.H[nav.i],e=l.querySelector(S.view!=='find'?(want?`mark[data-h="${want}"]`:'mark.h'):h&&h.b===t.b&&h.n===n&&h.j>=0?'mark.q'+h.j:'mark.q');t.k=-1;want=0;if(e)d.scrollTop+=e.getBoundingClientRect().top-d.getBoundingClientRect().top-d.clientHeight*.3}};
+const seek=(l,t,n,d)=>{seekAt=Date.now();if(n===t.s&&t.k>=0){const h=nav?.H[nav.i],e=l.querySelector(S.view!=='find'?(want?`mark[data-h="${want}"]`:'mark.h'):h&&h.b===t.b&&h.n===n&&h.j>=0?'mark.q'+h.j:'mark.q');t.k=-1;want=0;if(e)d.scrollTop+=e.getBoundingClientRect().top-d.getBoundingClientRect().top-d.clientHeight*.3}};
+let seekAt=0;
+const tspan=(it,x,v,m,X=0,Y=0)=>{const a=pdfjsLib.Util.transform(v.transform,it.transform),h=Math.hypot(a[2],a[3])||1,e=document.createElement('span');e.textContent=x;m.font=h+'px sans-serif';const w=m.measureText(it.str).width;e.style.cssText=`left:${a[4]-X}px;top:${a[5]-h*.85-Y}px;font-size:${h}px;transform:rotate(${Math.atan2(a[1],a[0])}rad) scaleX(${w?it.width*v.scale/w:1})`;return e};
+const drawBox=async(pg,box,W,cv)=>{const s=W/(box[2]-box[0]),v=pg.getViewport({scale:s}),A=v.convertToViewportPoint(box[0],box[3]),C=v.convertToViewportPoint(box[2],box[1]),X=Math.min(A[0],C[0]),Y=Math.min(A[1],C[1]),k=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*k);cv.height=Math.round((box[3]-box[1])*s*k);await pg.render({canvasContext:cv.getContext('2d'),viewport:v,transform:[k,0,0,k,-X*k,-Y*k]}).promise;return{v,X,Y}};
+/* tabel als uitsnede uit de PDF, met onzichtbare tekst erover voor zoeken, links en markeren */
+const crop=async(e,b,n,d,deco)=>{try{const doc=await opendoc(b.id),pg=await doc.getPage(+n);if(!e.isConnected||!e.dataset.on)return;const box=e.dataset.box.split(',').map(Number),{v,X,Y}=await drawBox(pg,box,e.clientWidth,e.querySelector('canvas'));if(!e.dataset.on)e.querySelector('canvas').width=0;
+ if(e.dataset.ok||!e.isConnected)return;e.dataset.ok=1;const a=+e.dataset.a,z=+e.dataset.z,m=document.createElement('canvas').getContext('2d'),f=document.createDocumentFragment();let o=0;for(const[it,x]of strs(await pg.getTextContent())){if(o>=a&&o<z)f.append(tspan(it,x,v,m,X,Y));o+=x.length}
+ const l=e.querySelector('.tl');l.classList.remove('raw');l.replaceChildren(f);deco(l,a,z);now(d,b.id);const h=l.querySelector('mark.now');if(h&&Date.now()-seekAt<5000){const q=h.getBoundingClientRect(),D=d.getBoundingClientRect();if(q.top<D.top+20||q.bottom>D.bottom-100)d.scrollTop+=q.top-D.top-D.height*.3}}catch(x){delete e.dataset.on}};
+const cropObs=[];
+const zoom=async e=>{const D=$('dlg'),box=e.dataset.box.split(',').map(Number),n=e.closest('section').dataset.s,b=tab(S.p[+e.closest('.pane').dataset.pane]).b;D.classList.add('wide');D.onclose=()=>{D.classList.remove('wide');D.onclose=null};D.innerHTML='<div class="zoom"><canvas></canvas></div><button class="big" data-d="ok">Sluit</button>';D.onclick=x=>{if(x.target.dataset?.d)D.close()};D.showModal();const W=Math.max(D.clientWidth-44,(box[2]-box[0])*2.3),cv=D.querySelector('canvas');cv.style.width=W+'px';try{await drawBox(await(await opendoc(b)).getPage(+n),box,W,cv)}catch(x){}};
 const HT={};
 const fillText=(i,t,p,b,T)=>{p.innerHTML='<div class="crumb"></div><div class="doc html" tabindex="0"></div>';crumb(i);const d=p.querySelector('.doc'),w=d.clientWidth+'/'+S.fs+'/h',H=HT[b.id+w]=HT[b.id+w]||{},cw=Math.min(d.clientWidth-40,680)/(S.fs*.5);
- d.innerHTML='<p class="rev">HTML-weergave van de tekst. Kop- en voetteksten zijn weggelaten, tekeningen ontbreken en tabellen kunnen verschoven zijn. De PDF is leidend.</p>'+b.c.map(c=>{const n=c[0],q=b.m.p[n-1],id=b.id+':'+n;return`<section data-s="${n}"><div class="tx" data-k="0" style="min-height:${H[n]||Math.round(q.x.length/cw*S.fs*1.6+q.b.length*S.fs*.8)}px"></div>${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><span>Pagina ${n}</span><button class="done" data-fmt="pdf" data-pg="${n}">Bekijk als PDF</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('');
+ d.innerHTML='<p class="rev">HTML-weergave van de tekst. Kop- en voetteksten zijn weggelaten, tekeningen ontbreken. Tabellen zijn uitsneden uit de PDF. De PDF is leidend.</p>'+b.c.map(c=>{const n=c[0],q=b.m.p[n-1],id=b.id+':'+n;return`<section data-s="${n}"><div class="tx" data-k="0" style="min-height:${H[n]||Math.round(q.x.length/cw*S.fs*1.6+q.b.length*S.fs*.8)}px"></div>${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><span>Pagina ${n}</span><button class="done" data-fmt="pdf" data-pg="${n}">Bekijk als PDF</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('');
+ cropObs[i]?.disconnect();cropObs[i]=new IntersectionObserver(E=>E.forEach(x=>{const e=x.target;if(x.isIntersecting){if(!e.dataset.on){e.dataset.on=1;e._draw()}}else if(e.dataset.on){delete e.dataset.on;e.querySelector('canvas').width=0}}),{root:d,rootMargin:'900px 0px'});
  const put=g=>{if(g.dataset.r)return;g.dataset.r=1;const n=g.parentNode.dataset.s,q=b.m.p[n-1],old=g.getBoundingClientRect().height,up=g.offsetTop<d.scrollTop;
   const cut=(a,z)=>esc(q.x.slice(a,z));
   g.innerHTML=q.b.map((x,j)=>{const z=q.b[j+1]?.[0]??q.x.length,K=x[1];
    if(K==='t'){const C=x[2];return`<div class="t" style="grid-template-columns:${x[3].map(w=>`minmax(min-content,${w}fr)`).join(' ')}">${x[4].slice(1).map(y=>`<i style="grid-row:${y}"></i>`).join('')}${C.map((c,y)=>`<span style="grid-area:${c[2]}/${c[1]}">${cut(y?c[0]:x[0],C[y+1]?.[0]??z)}</span>`).join('')}</div>`}
+   if(K==='c'){const q=x[2],w=q[2]-q[0];return`<div class="c" data-a="${x[0]}" data-z="${z}" data-box="${q.map(v=>+v.toFixed(1))}" style="width:min(100%,${Math.round(w*1.55*S.fs/17)}px);aspect-ratio:${w.toFixed(1)}/${(q[3]-q[1]).toFixed(1)}"><canvas></canvas><div class="tl raw">${cut(x[0],z)}</div><button class="ic" data-zoom="1" aria-label="Tabel vergroten">${ic('zoom')}</button></div>`}
+   if(K==='d')return`<span class="d">${cut(x[0],z)}</span>`;
    if('xyw'.includes(K))return`<p class="${K}">${[x[0],...x[2]].map((a,y,A)=>`<span>${cut(a,A[y+1]??z)}</span>`).join('')}</p>`;
    const e=K[0]==='h'?'h3':'p';return`<${e} class="${K}">${cut(x[0],z)}</${e}>`}).join('')||'<p class="none"></p>';
   for(const[a,z,f]of q.i||[])wrap(g,a,z,'st '+f);
-  for(const[a,z,to]of q.k||[]){wrap(g,a,z,'ln');g.querySelectorAll('mark.ln:not([data-go])').forEach(e=>{e.dataset.go=b.id+':'+to;e.tabIndex=0;e.setAttribute('role','link')})}
-  for(const h of S.hl)if(h.b===b.id&&h.s===n)wrap(g,h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
-  spans(vis(b.c[n-1][2][0]),T).forEach(([a,z],j)=>wrap(g,a,z,'q q'+j));now(d,b.id);
+  const deco=(el,A,Z)=>{const W=(a,z,c,id)=>{a=Math.max(a,A);z=Math.min(z,Z);if(z>a)wrap(el,a-A,z-A,c,id)};
+   for(const[a,z,to]of q.k||[]){W(a,z,'ln');el.querySelectorAll('mark.ln:not([data-go])').forEach(e=>{e.dataset.go=b.id+':'+to;e.tabIndex=0;e.setAttribute('role','link')})}
+   for(const h of S.hl)if(h.b===b.id&&h.s===n)W(h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
+   spans(vis(b.c[n-1][2][0]),T).forEach(([a,z],j)=>W(a,z,'q q'+j))};
+  deco(g,0,q.x.length);g.querySelectorAll('.c').forEach(e=>{e._draw=()=>crop(e,b,n,d,deco);cropObs[i].observe(e)});now(d,b.id);
   g.style.minHeight='';H[n]=g.getBoundingClientRect().height;if(up)d.scrollTop+=H[n]-old};
  d.put=put;const go1=()=>{const g=d.querySelector(`[data-s="${t.s}"] .tx`);if(g)put(g)};go1();
  if(t.y==null||t.w!==w){jump(d,t.s,-1);const g=d.querySelector(`[data-s="${t.s}"] .tx`);if(g)seek(g,t,t.s,d)}else d.scrollTop=t.y;t.y=d.scrollTop;t.w=w;track(i,t,b,d);
@@ -320,7 +356,7 @@ const page=async(i,t,b,T,d,g,W)=>{const n=g.parentNode.dataset.s,key=[i,b.id,n,W
  if(!cv){cv=document.createElement('canvas');const k=Math.min(devicePixelRatio||1,2);cv.width=W*k;cv.height=v.height*k;await pg.render({canvasContext:cv.getContext('2d'),viewport:v,transform:[k,0,0,k,0,0]}).promise;cache.set(key,cv);for(const[q,c]of cache){if(cache.size<=14)break;if(!c.isConnected&&c!==cv){c.width=0;cache.delete(q)}}if(!live())return}
  const[tc,an]=await Promise.all([pg.getTextContent(),pg.getAnnotations()]);if(!live())return;
  const m=document.createElement('canvas').getContext('2d'),l=document.createElement('div');l.className='tl';
- for(const[it,x]of strs(tc)){const a=pdfjsLib.Util.transform(v.transform,it.transform),h=Math.hypot(a[2],a[3])||1,e=document.createElement('span');e.textContent=x;m.font=h+'px sans-serif';const w=m.measureText(it.str).width;e.style.cssText=`left:${a[4]}px;top:${a[5]-h*.85}px;font-size:${h}px;transform:rotate(${Math.atan2(a[1],a[0])}rad) scaleX(${w?it.width*v.scale/w:1})`;l.append(e)}
+ for(const[it,x]of strs(tc))l.append(tspan(it,x,v,m));
  g.replaceChildren(cv,l);
  for(const h of S.hl)if(h.b===b.id&&h.s===n)wrap(l,h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
  spans(vis(b.c[n-1][2][0]),T).forEach(([a,z],j)=>wrap(l,a,z,'q q'+j));now(d,b.id);
@@ -336,7 +372,7 @@ const addPdf=async files=>{if($('dlg').open)return;const D=$('dlg'),bad=[];let s
  const names=[];for(const f of files)names.push(await guess(f));
  const g=await new Promise(ok=>{D.innerHTML=`<h2>Boek toevoegen</h2>${names.map((n,i)=>`<label for="nm${i}">${files.length>1?'Naam van boek '+(i+1):'Naam'}</label><input class="fld in" id="nm${i}" autocomplete="off" placeholder="Bijvoorbeeld B737 FCTM" value="${esc(n)}">`).join('')}<label for="sg">Onderwerp</label><input class="fld in" id="sg" list="sl" autocomplete="off" placeholder="Bijvoorbeeld Procedures" value="${esc(S.sub)}"><datalist id="sl">${subs()}</datalist><p>Met een schuine streep maak je een submap, zoals B737/Systemen.</p><div class="duo"><button data-d="no">Annuleer</button><button data-d="ok" class="pri">Voeg toe</button></div>`;D.oncancel=()=>ok(null);D.onclick=e=>{const a=e.target.dataset?.d;if(a){names.forEach((n,i)=>{names[i]=$('nm'+i).value.trim()||n||'Boek '+(P.length+i+1)});ok(a==='ok'?parts($('sg').value).join('/')||'Overig':null)}}});D.close();if(g===null)return;S.sub=g;openSub(g);D.onclick=e=>{if(e.target.dataset?.d==='no')stop=true};D.oncancel=()=>{stop=true};
  const say=(a,f)=>{D.innerHTML=`<h2>PDF toevoegen</h2><p>${esc(a)}</p><progress max="1" value="${f}"></progress><button class="ghost" data-d="no">Stop</button>`};say('Even voorbereiden',0);D.showModal();
- for(const[fi,f]of files.entries()){if(stop)break;try{const L=await lib(),data=await f.arrayBuffer(),doc=await L.getDocument({data:data.slice(0),isEvalSupported:false}).promise,o=[],p=await analyse(doc,n=>say(`${names[fi]}: pagina ${n} van ${doc.numPages} doorzoekbaar maken`,n/doc.numPages),()=>stop);if(!p)break;
+ for(const[fi,f]of files.entries()){if(stop)break;try{const L=await lib(),data=await f.arrayBuffer(),doc=await L.getDocument({data:data.slice(0),isEvalSupported:false}).promise,o=[],p=await analyse(doc,n=>say(`${names[fi]}: ${Math.round(100*n/doc.numPages)}% klaar`,n/doc.numPages),()=>stop);if(!p)break;
   const walk=async(L,k)=>{for(const e of L||[]){if(stop)return;const n=e.dest?await dest(doc,e.dest):0;if(n)o.push([e.title.trim()||'Zonder titel',n,k]);await walk(e.items,n?k+1:k)}};if(!stop)await walk(await doc.getOutline(),0);
   doc.destroy();if(stop)break;const t=names[fi],m={id:'p'+Date.now()+Math.floor(Math.random()*1e3),t,s:t.length>14?t.slice(0,13)+'…':t,g,p,o,lv:LV};
   await tx('readwrite',(a,b)=>{a.put(m);b.put(data,m.id)});P.push(hydrate(m));last=m.id;if(p.reduce((a,q)=>a+q.x.length,0)<p.length*20)bad.push(names[fi]+': bevat bijna geen tekst (waarschijnlijk een scan), dus zoeken werkt niet.')}
@@ -378,6 +414,7 @@ document.addEventListener('click',e=>{if(open&&innerWidth<=860&&e.target.closest
  const el=e.target.closest('button,a,mark.h,mark.ln'),D=el?.dataset||{},pn=e.target.closest('.pane');
  if(!e.target.closest('#menu')&&!['add','look'].includes(el?.id)&&D.do!=='hist')$('menu').hidden=true;
  if(pn&&S.p[1]!=null&&+pn.dataset.pane!==S.f){S.f=+pn.dataset.pane;tabs();side();save()}
+ if(D.zoom||!el&&e.target.closest('.c')&&getSelection().isCollapsed){zoom(e.target.closest('.c'));return}
  if(!el||el.closest('#sel')||el.closest('dialog'))return;
  if(D.link){go(D.link);return}
  if(D.h&&getSelection().isCollapsed){edit(S.hl.find(h=>h.id===+D.h));return}
