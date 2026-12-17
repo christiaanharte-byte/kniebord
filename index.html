@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Kniebord</title>
+<meta name="claude:search" content="Klikbaar voorbeeld van een iPad-app om vliegboeken te lezen en te leren. Je opent meerdere boeken in tabbladen of naast elkaar, zoekt door alle boeken, markeert tekst, maakt notities en bladwijzers, voegt eigen PDF-bestanden toe en oefent met kaartjes. Helderblauw zijpaneel met witte leespagina. Ook te vinden als manual reader, documentviewer of studie-app voor piloten.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kniebord">
+<meta name="theme-color" content="#00466e">
+<script>navigator.serviceWorker&&navigator.serviceWorker.register('sw.js')</script>
+<style>
+:root{color-scheme:light dark;--side:light-dark(#00466e,#041d2d);--side2:light-dark(#00a1de,#07334b);--sideink:#fff;--sidedim:#c5e6f5;--strip:light-dark(#cdeaf7,#03131e);--page:light-dark(#fff,#0b1922);--ink:light-dark(#0a2233,#dfebf2);--dim:light-dark(#48606f,#9bb4c2);--line:light-dark(#c9dde7,#24404f);--hit:light-dark(#ffd83d,#8a6d00);--acc:light-dark(#0075a8,#54c6f2);--soft:light-dark(#e8f5fb,#132c3a);--fs:17px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-look=licht]{color-scheme:light}body[data-look=nacht]{color-scheme:dark}
+body[data-look=sepia]{color-scheme:light;--page:#f6ecd6;--soft:#ece0c5;--line:#d9c9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--strip);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;display:flex;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px;padding:0 10px;border-radius:8px}
+:focus-visible{outline:3px solid #f08a3c;outline-offset:-3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}
+[hidden]{display:none!important}
+
+#side{width:340px;flex:none;background:var(--side);color:var(--sideink);display:flex;flex-direction:column}
+#nav{display:flex;padding:8px 8px 0;gap:2px}
+#nav button{flex:1;padding:6px 0;font-size:13px;display:grid;justify-items:center;gap:2px;color:var(--sidedim);border-radius:10px 10px 0 0}
+#nav button[aria-selected=true]{background:var(--side2);color:light-dark(#00192a,#fff);font-weight:700}
+#panel{--sideink:light-dark(#00192a,#eef8fd);--sidedim:light-dark(#00304c,#b5d8e8);--side:light-dark(#6fcbee,#0f4a69);color:var(--sideink);flex:1;overflow-y:auto;background:var(--side2);padding:14px 12px 24px}
+#panel h2{font-size:20px;line-height:1.2;margin:2px 4px 10px}
+#panel h3{font-size:14px;color:var(--sidedim);margin:18px 4px 4px;font-weight:700}
+#panel p{margin:6px 4px;color:var(--sidedim);font-size:15px}
+#foot{font-size:13px;padding:8px 16px 10px;color:var(--sidedim)}
+.row{display:flex;align-items:stretch;border-radius:8px}
+.row>button:first-child{flex:1;text-align:left;padding:8px 8px;line-height:1.3}
+.row:hover,.row.on{background:var(--side)}
+.row.on{box-shadow:inset 0 0 0 2px var(--sidedim)}
+.row small,.sub{display:block;font-size:13px;color:var(--sidedim)}
+.row mark{background:#ffd83d;color:#00192a;border-radius:2px}
+.row .ic{color:var(--sidedim);height:auto}
+.bar{height:5px;border-radius:3px;background:var(--side);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:light-dark(#00466e,#54c6f2)}
+.fld{width:100%;height:46px;border:0;border-radius:10px;background:#fff;color:#00192a;padding:0 14px}
+.seg{display:flex;background:var(--side);border-radius:10px;margin:10px 0;padding:3px}
+.seg button{flex:1;min-height:40px;font-size:15px}.seg [aria-pressed=true]{background:#fff;color:#00304c;font-weight:700}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 4px;font-size:15px}.chk input{width:22px;height:22px;accent-color:#00466e}
+.big{width:100%;background:#00466e;color:#fff;font-weight:700;margin-top:10px}
+.ghost{width:100%;border:1.5px solid var(--sidedim);margin-top:10px}
+.card{background:#fff;color:#00192a;border-radius:12px;padding:18px;margin-top:10px;min-height:170px;display:flex;flex-direction:column;gap:10px}
+#panel .card p{margin:0;color:inherit;font-size:16px}.card b{font-size:18px;line-height:1.3}
+.duo{display:flex;gap:8px}.duo button{flex:1}
+.two{display:grid;grid-template-columns:1fr auto;align-items:center}
+
+#main,.pane,.doc{min-height:0}
+#main{flex:1;display:flex;flex-direction:column}
+#top{display:flex;align-items:flex-end;padding:6px 6px 0;gap:2px}
+#tabs{display:flex;flex:1;overflow-x:auto;gap:3px;scrollbar-width:none}
+.tab{display:flex;flex:0 1 210px;min-width:128px;border-radius:10px 10px 0 0;color:var(--dim);background:light-dark(#e2f3fa,#0a2230)}
+.tab.vis{background:var(--page);color:var(--ink)}.tab.cur{box-shadow:inset 0 3px 0 var(--acc);font-weight:700}
+.tab>button:first-child{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
+.tab .x{width:40px}
+#panes{flex:1;display:flex;min-height:0;background:var(--page)}
+.pane{flex:1;display:flex;flex-direction:column;background:var(--page)}
+.pane+.pane{border-left:6px solid var(--strip)}
+.crumb{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:2px 6px}
+.crumb span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--dim);padding:0 6px}
+.crumb button:disabled{opacity:.3}.crumb .on{color:var(--acc)}.crumb .on svg{fill:currentColor}
+.doc{flex:1;overflow-y:auto;padding:22px clamp(16px,4vw,52px) 45vh;font-size:var(--fs);position:relative}
+.doc>*{max-width:680px;margin-inline:auto}
+.doc h1{font-size:1.75em;line-height:1.1;margin-block:0 .25em}.doc .rev{color:var(--dim);font-size:.88em;margin-bottom:2em}
+.doc h2{font-size:1.2em;line-height:1.25;margin-block:1.9em .5em;display:flex;gap:.7em;scroll-margin-top:12px}.doc h2 i{font-style:normal;color:var(--acc);flex:none}
+.doc p{margin-block:0 .8em}.doc .li{padding-left:1.3em;position:relative;margin-bottom:.45em}.doc .li::before{content:"";position:absolute;left:.3em;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.doc .warn{background:var(--soft);padding:.8em 1em;border-radius:8px;font-weight:700}
+.doc .chg{position:relative}.doc .chg::after{content:"";position:absolute;left:-13px;top:.15em;bottom:.15em;width:3px;background:var(--ink)}
+.doc a{color:light-dark(#0b5f8a,#7cc7ee);cursor:pointer;text-underline-offset:3px}
+.doc mark{color:inherit;border-radius:2px;padding:1px 0}.doc mark.q{background:var(--hit)}
+#panel mark.geel{background:#ffef9e}#panel mark.blauw{background:#d9f1fd}#panel mark.roze{background:#ffcfdc}
+mark.geel{background:light-dark(#ffef9e,#5c4d0c)}mark.blauw{background:light-dark(#bfe3fb,#174a66)}mark.roze{background:light-dark(#ffcfdc,#6b2740)}
+.doc mark.h{cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.doc .mynote{background:light-dark(#fff3b8,#4a3f10);padding:.7em .9em;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.doc mark.n{border-bottom:3px solid var(--acc)}.nt{font-size:15px;color:inherit;overflow-wrap:anywhere}
+.done{border:1.5px solid var(--line);font-size:15px;padding:0 14px;display:flex;align-items:center;gap:8px}.done.on{background:var(--soft);font-weight:700}
+.empty{margin:auto;text-align:center;padding:30px;color:var(--dim)}
+
+.pop{position:fixed;z-index:20;background:light-dark(#fff,#15303f);color:var(--ink);border-radius:14px;box-shadow:0 8px 40px #0006;padding:8px;max-width:calc(100vw - 24px);max-height:75vh;overflow:auto}
+#sel{display:flex;align-items:center;gap:2px}.dot{width:44px;padding:0;display:grid;place-items:center}.dot i{width:26px;height:26px;border-radius:50%}
+.geel i{background:#ffe045}.blauw i{background:#66bdf0}.roze i{background:#ff8fae}
+#menu{width:320px}#menu>button{display:block;width:100%;text-align:left;line-height:1.3;padding:8px 12px}#menu>button:hover{background:var(--soft)}#menu small{display:block;color:var(--dim)}
+#menu .seg{background:var(--soft)}#menu .seg [aria-pressed=true]{background:#00466e;color:#fff}#menu h3{margin:8px 12px 2px;font-size:15px}#menu p{margin:4px 12px 10px;font-size:15px}
+dialog{border:0;border-radius:16px;background:light-dark(#fff,#15303f);color:var(--ink);padding:22px;width:min(460px,calc(100vw - 32px))}dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 8px;font-size:22px}dialog blockquote{margin:0 0 12px;padding:10px 12px;background:var(--soft);border-radius:8px;max-height:130px;overflow:auto}
+dialog textarea{width:100%;min-height:84px;border:1.5px solid var(--dim);border-radius:10px;background:transparent;padding:10px;margin:4px 0 12px}
+dialog .duo button{background:var(--soft);font-weight:700}dialog .duo .pri{background:#00466e;color:#fff}
+.pdf{background:var(--soft)}.pdf.doc{padding-inline:16px;overflow:auto}.pdf.doc>section{max-width:none;margin-bottom:26px}
+.pg{position:relative;background:#fff;box-shadow:0 1px 5px #0004;overflow:hidden;color:#000}.pg canvas{display:block;width:100%;height:100%}
+.tl{position:absolute;inset:0;line-height:1;mix-blend-mode:multiply}.tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 85%;cursor:text;font-family:sans-serif}.doc .tl mark{color:transparent;padding:0}.doc .tl mark.q{background:#ffd83d}.tl mark.geel{background:#ffef9e}.tl mark.blauw{background:#bfe3fb}.tl mark.roze{background:#ffcfdc}.tl ::selection{background:#0075a855}
+.doc .lk{position:absolute}.doc .lk:hover{background:#0075a822}
+.pdf .acts{align-items:center;margin-top:8px}.pdf .acts span{color:var(--dim);font-size:15px;margin-right:auto}.pdf .mynote{margin:8px 0 0}
+progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(--dim);margin:4px 0 12px}
+.doc{overflow-anchor:none}
+@media(max-width:860px){#side{position:fixed;inset:0 auto 0 0;z-index:10;width:min(340px,88vw);box-shadow:0 0 50px #0008}#panes{flex-direction:column}.pane+.pane{border-left:0;border-top:6px solid var(--strip)}.doc{padding-bottom:30vh}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div id="nav" role="tablist"></div>
+  <div id="panel"></div>
+  <div id="foot">De voorbeeldboeken bevatten verzonnen tekst. Gebruik voor een vlucht altijd de officiële boeken.</div>
+</aside>
+<main id="main">
+  <div id="top">
+    <button class="ic" id="toggle" aria-label="Zijpaneel tonen of verbergen"></button>
+    <div id="tabs"></div>
+    <button class="ic" id="add" aria-label="Boek openen in nieuw tabblad"></button>
+    <button class="ic" id="split" aria-label="Twee boeken naast elkaar"></button>
+    <button class="ic" id="look" aria-label="Weergave en tekstgrootte"></button>
+  </div>
+  <div id="panes"></div>
+</main>
+<div id="sel" class="pop" hidden></div>
+<div id="menu" class="pop" hidden></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="pdf" accept="application/pdf,.pdf" multiple hidden aria-label="PDF kiezen">
+<script>
+{
+const I={book:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5M20 19v2H6"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',learn:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/>',side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>',back:'<path d="m14 6-6 6 6 6"/>',fwd:'<path d="m10 6 6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',star:'<path d="m12 4 2.5 5.2 5.5.8-4 4 1 5.600-5-2.700-5 2.700 1-5.600-4-4 5.500-.8z"/>',check:'<path d="m5 12 5 5 9-10"/>',tabnew:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* Opmaak: "* " lijst, "! " waarschuwing, "~" gewijzigd sinds vorige revisie, [[boek:paragraaf|tekst]] link */
+const BASE=[
+{id:'oma',t:'Operations Manual A',s:'OM-A',g:'Algemeen',r:'Revisie 12',c:[
+['1.1','Purpose of this manual',['This manual sets out the general policies that apply to every flight, whatever the aircraft type.','Type-specific procedures are found in the [[omb:2.1|OM-B, normal procedures]].']],
+['8.1','Fuel policy',['The commander checks that the fuel on board covers the planned flight and the contingencies that can reasonably be expected.','~Extra fuel may be loaded at the discretion of the commander. The reason is recorded on the flight plan.','* Compare the planned fuel with the actual load before departure.','* Monitor fuel at regular intervals during the flight.','* Review the diversion decision when the fuel falls below the planned figure.']],
+['8.3','Stabilised approach',['An approach is stabilised when the aircraft is on the correct path, in landing configuration, at the target speed and with the checklist complete.','! If the approach is not stabilised at the company gate, a go-around is mandatory.','The handling technique for the go-around is described in [[fctm:5.2|FCTM 5.2]].']],
+['8.4','Low visibility operations',['Low visibility procedures must be in force at the aerodrome before the approach is started.','~Both pilots must hold a valid qualification for the approach category to be flown.','The crew briefs the missed approach before starting the approach.']],
+['9.1','Dangerous goods',['Dangerous goods are only carried when packed, labelled and documented as required.','The commander receives written information about the goods and their position on board.']]]},
+{id:'omb',t:'Operations Manual B',s:'OM-B',g:'Vliegtuigtype',r:'Revisie 7',c:[
+['2.1','Normal procedures',['Normal procedures are performed from memory in a fixed flow and then verified with the checklist.','* The pilot flying calls for the checklist.','* The pilot monitoring reads it and confirms every response.']],
+['2.4','Take-off',['Thrust is set in two steps so that both engines accelerate evenly.','~The pilot monitoring calls out any deviation in thrust, speed or direction at once.','The decision to reject is covered in [[qrh:1.1|QRH 1.1, rejected take-off]].']],
+['3.2','Engine failure after take-off',['Maintain directional control first, then establish the climb. No other action is taken until the aircraft is under control.','! Fly the aircraft before diagnosing the failure.','See [[qrh:1.2|QRH 1.2]] for the checklist and [[fctm:4.1|FCTM 4.1]] for technique.']],
+['4.1','Performance',['Take-off performance is calculated independently by both pilots and the results are compared.','When the runway, wind or aircraft weight changes, the calculation is repeated.']]]},
+{id:'fcom',t:'Flight Crew Operating Manual',s:'FCOM',g:'Vliegtuigtype',r:'Revisie 31',c:[
+['1.1','Electrical system',['Each engine drives a generator. The auxiliary power unit can replace either generator on the ground and in flight.','If both generators are lost, the battery supplies the essential equipment.']],
+['1.2','Hydraulic system',['Independent hydraulic systems power the flight controls, the landing gear and the brakes.','~Loss of one system leaves the aircraft fully controllable. See [[qrh:2.1|QRH 2.1]].']],
+['1.3','Fuel system',['Fuel is stored in the wing tanks and the centre tank. Centre tank fuel is used first.','Crossfeed allows either engine to be supplied from either side.']],
+['1.4','Anti-ice and rain',['Engine anti-ice is used when icing conditions exist or are expected.','Wing anti-ice uses hot air from the engines, which reduces the thrust available.']]]},
+{id:'fctm',t:'Flight Crew Training Manual',s:'FCTM',g:'Training',r:'Revisie 9',c:[
+['4.1','Engine failure technique',['Apply rudder to stop the yaw, then use a small bank angle to hold the heading.','Trim only when the aircraft is stable. Early trimming often hides an incorrect rudder input.']],
+['4.3','Crosswind landing',['Hold the drift correction during the approach and remove it in the flare.','~Avoid a prolonged flare, because it increases drift and landing distance.']],
+['5.2','Go-around',['Set go-around thrust, rotate to the go-around attitude and retract the flaps in steps.','The pilot monitoring confirms a positive climb before the gear is raised.','The policy that requires the go-around is in [[oma:8.3|OM-A 8.3, stabilised approach]].']]]},
+{id:'qrh',t:'Quick Reference Handbook',s:'QRH',g:'Vliegtuigtype',r:'Revisie 18',c:[
+['1.1','Rejected take-off',['* Thrust levers: idle.','* Braking: maximum, confirm automatic braking.','* Reverse thrust: as required.','! Stop on the runway and assess the situation before turning off.']],
+['1.2','Engine failure or fire',['* Confirm the affected engine together.','* Thrust lever of the affected engine: idle.','~* Fuel control of the affected engine: cut off after confirmation.','Continue with the one-engine approach, described in [[omb:3.2|OM-B 3.2]].']],
+['2.1','Loss of one hydraulic system',['* Identify the lost system.','* Review landing distance and brake availability.','System description: [[fcom:1.2|FCOM 1.2]].']],
+['3.1','Cabin altitude warning',['* Oxygen masks: on.','* Crew communication: establish.','* Descent: start when the cabin altitude cannot be controlled.']]]}];
+let B=BASE,P=[];
+const SY=[['rto','rejected take-off'],['efato','engine failure after take-off'],['ga','go-around'],['lvo','low visibility'],['dg','dangerous goods'],['apu','auxiliary power unit'],['pf','pilot flying'],['pm','pilot monitoring']];
+const bk=i=>B.find(b=>b.id===i),sc=(b,s)=>{const k=bk(b);return k.o?k.c[s-1]:k.c.find(c=>c[0]===s)},lab=(b,s)=>bk(b).o?'p. '+s:s;
+const plain=x=>x.x!==undefined?x.x:x.replace(/^~/,'').replace(/^[*!] /,'').replace(/\[\[[^|]+\|([^\]]+)\]\]/g,'$1');
+
+const KEY='kniebord1';
+let S={tabs:[{id:1,b:'oma',s:'8.3',h:[['oma','8.3']],i:0},{id:2,b:'qrh',s:'1.2',h:[['qrh','1.2']],i:0},{id:3,b:'fctm',s:'5.2',h:[['fctm','5.2']],i:0}],n:4,p:[1,null],f:0,
+hl:[{id:1,b:'oma',s:'8.3',k:1,a:0,z:plain(B[0].c[2][2][1]).length,c:'geel',q:'Wat doe je als de nadering bij de company gate niet stabiel is?'},{id:2,b:'omb',s:'3.2',k:0,a:0,z:61,c:'blauw',q:'Wat doe je als eerste bij een motorstoring na de start?'},{id:3,b:'fctm',s:'5.2',k:1,a:0,z:73,c:'geel',q:'Wanneer gaat het landingsgestel in bij een go-around?'}],
+bm:['qrh:1.1','oma:8.3'],dn:['oma:1.1','oma:8.1','fctm:4.1','qrh:1.1'],know:{},sn:{'qrh:1.2':'Samen met mijn simpartner oefenen: eerst hardop bevestigen, dan pas handelen.'},view:'find',fs:17,look:'auto',scope:'all',tit:false,ex:false,q:'go-around',exam:''};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let open=innerWidth>860,card=0,flip=false;
+const tab=id=>S.tabs.find(t=>t.id===id),cur=()=>tab(S.p[S.f]);
+
+/* tekst markeren op positie, ook over links heen */
+const wrap=(el,a,z,cls,id)=>{const w=document.createTreeWalker(el,4),L=[];let n,o=0;while(n=w.nextNode()){L.push([n,o]);o+=n.length}
+ for(const[n,o]of L){const x=Math.max(a-o,0),y=Math.min(z-o,n.length);if(x>=y)continue;const r=document.createRange();r.setStart(n,x);r.setEnd(n,y);const m=document.createElement('mark');m.className=cls;if(id)m.dataset.h=id;r.surroundContents(m)}};
+const terms=()=>{const q=S.q.trim().toLowerCase();if(q.length<2)return[];return(S.ex?[q]:q.split(/\s+/)).map(w=>{const v=[w];if(!S.ex)for(const[a,b]of SY)if(w===a)v[0]=b;return v})};
+const spans=(t,T)=>{const l=t.toLowerCase(),R=[];for(const v of T)for(const w of v){let i=-1;while((i=l.indexOf(w,i+1))>=0)R.push([i,i+w.length])}R.sort((a,b)=>a[0]-b[0]);const M=[];for(const r of R){const e=M[M.length-1];e&&r[0]<=e[1]?e[1]=Math.max(e[1],r[1]):M.push(r)}return M};
+const paint=(t,T)=>{let h='',p=0;for(const[a,z]of spans(t,T)){h+=esc(t.slice(p,a))+'<mark>'+esc(t.slice(a,z))+'</mark>';p=z}return h+esc(t.slice(p))};
+
+let more={};
+const search=()=>{const T=terms(),c=cur();if(!T.length)return[];const ok=x=>T.every(v=>v.some(w=>x.includes(w)));
+ return B.filter(b=>S.scope==='all'||c&&(S.scope==='one'?b.id===c.b:b.g===bk(c.b).g)).map(b=>{
+  if(S.tit&&b.o)return{b,r:b.o.filter(e=>ok(e[0].toLowerCase())).map(e=>({n:String(e[1]),t:e[0]}))};
+  b.lc=b.lc||b.c.map(c=>[c[1].toLowerCase(),c[2].map(plain).join(' ').toLowerCase()]);
+  return{b,r:b.c.filter((c,i)=>ok(S.tit?b.lc[i][0]:b.o?b.lc[i][1]:b.lc[i].join(' '))).map(c=>({n:c[0],t:c[3]??c[1],c}))}}).filter(g=>g.r.length)};
+const snip=(r,T)=>{if(S.tit||!r.c)return{k:-1,sn:''};const L=r.c[2].map(plain),k=L.findIndex(p=>spans(p,T).length);if(k<0)return{k,sn:''};const a=spans(L[k],T)[0][0],f=a>45?L[k].indexOf(' ',a-40)+1:0;return{k,sn:(f?'… ':'')+L[k].slice(f,f+110)}};
+
+const row=(b,s,top,sub='',on='')=>`<div class="row ${on}"><button data-go="${b}:${s}">${top}${sub?`<small>${sub}</small>`:''}</button><button class="ic" data-new="${b}:${s}" aria-label="Open in nieuw tabblad">${ic('tabnew')}</button></div>`;
+let fold={};
+const pdfToc=(b,t)=>{let on=-1;b.o.forEach((e,i)=>{if(e[1]<=+t.s&&(on<0||e[1]>=b.o[on][1]))on=i});let hide=99;
+ return`<h2>${b.t}</h2><label class="chk" for="gp">Ga naar pagina (1 tot ${b.c.length})</label><input class="fld" id="gp" type="number" inputmode="numeric" min="1" max="${b.c.length}" value="${t.s}">`+(b.o.length?'<h3>Hoofdstukken</h3>'+b.o.map((e,i)=>{if(e[2]>hide)return'';hide=99;const kids=b.o[i+1]?.[2]>e[2],k=b.id+'/'+i,op=fold[k];if(kids&&!op)hide=e[2];return`<div class="row ${i===on?'on':''}" style="padding-left:${Math.min(e[2],5)*14}px"><button data-go="${b.id}:${e[1]}">${esc(e[0])}<small>p. ${e[1]}</small></button>${kids?`<button class="ic" data-fold="${k}" aria-expanded="${!!op}" aria-label="Paragrafen tonen"><span style="transform:rotate(${op?90:0}deg)">${ic('fwd')}</span></button>`:''}</div>`}).join(''):'<p>Dit bestand heeft geen eigen inhoudsopgave. Zoeken en bladeren werkt wel.</p>')};
+const V={
+lib:()=>`<h2>Mijn boeken</h2><p>Je boeken blijven op dit apparaat.</p>`+[...new Set(B.map(b=>b.g))].map(g=>`<h3>${g}</h3>`+B.filter(b=>b.g===g).map(b=>{const h=row(b.id,b.c[0][0],`<b>${b.s}</b> ${b.t}`,b.r);return b.o?h.replace(/<\/div>$/,`<button class="ic" data-book="${b.id}" aria-label="Boek bewerken">${ic('pen')}</button></div>`):h}).join('')).join('')+`<button class="big" data-do="import">PDF toevoegen</button>${P.length||S.hide?`<button class="ghost" data-do="hide">${S.hide?'Toon':'Verberg'} voorbeeldboeken</button>`:''}`,
+toc:()=>{const t=cur();if(!t)return'<h2>Inhoud</h2><p>Open eerst een boek.</p>';const b=bk(t.b);if(b.o)return pdfToc(b,t);const ch=b.c.filter(c=>c[2].some(x=>x[0]==='~'));return`<h2>${b.t}</h2>`+b.c.map(c=>row(b.id,c[0],`<b>${c[0]}</b> ${c[1]}`,S.dn.includes(b.id+':'+c[0])?'Geleerd':'',c[0]===t.s?'on':'')).join('')+(ch.length?`<h3>Gewijzigd in ${b.r.toLowerCase()}</h3>`+ch.map(c=>row(b.id,c[0],`${c[0]} ${c[1]}`)).join(''):'')},
+find:()=>`<label for="q"><h2>Zoeken</h2></label><input class="fld" id="q" type="search" autocomplete="off" placeholder="Bijvoorbeeld RTO of fuel" value="${esc(S.q)}"><div class="seg">${[['one','Dit boek'],['grp','Groep'],['all','Alles']].map(([k,l])=>`<button data-scope="${k}" aria-pressed="${S.scope===k}">${l}</button>`).join('')}</div><div class="two"><label class="chk"><input type="checkbox" id="tit" ${S.tit?'checked':''}>Alleen titels</label><label class="chk"><input type="checkbox" id="ex" ${S.ex?'checked':''}>Exacte zin</label></div><div id="res"></div>`,
+note:()=>`<h2>Notities</h2>`+(Object.keys(S.sn).some(x=>bk(x.split(':')[0]))?Object.entries(S.sn).filter(([x])=>bk(x.split(':')[0])).map(([x,n])=>{const[b,q]=x.split(':');return`<div class="row"><button data-go="${x}">${esc(n)}<small>${bk(b).s} ${lab(b,q)} ${sc(b,q)[1]}</small></button><button class="ic" data-sn="${x}" aria-label="Notitie bewerken">${ic('pen')}</button></div>`}).join(''):'<p>Tik onder een paragraaf op Notitie.</p>')+`<h3>Markeringen</h3>`+(HL().length?HL().map(h=>`<div class="row"><button data-go="${h.b}:${h.s}" data-k="${h.k}"><mark class="${h.c}">${esc(htext(h))}</mark>${h.n?`<span class="sub nt">${esc(h.n)}</span>`:''}<small>${bk(h.b).s} ${lab(h.b,h.s)}${h.q?' · Kaartje: '+esc(h.q):''}</small></button><button class="ic" data-edit="${h.id}" aria-label="Markering bewerken">${ic('pen')}</button></div>`).join(''):'<p>Selecteer tekst in een boek om die te markeren.</p>')+`<h3>Bladwijzers</h3>`+(S.bm.some(x=>bk(x.split(':')[0]))?S.bm.filter(x=>bk(x.split(':')[0])).map(x=>{const[b,s]=x.split(':');return row(b,s,`<b>${bk(b).s} ${lab(b,s)}</b> ${sc(b,s)[1]}`)}).join(''):'<p>Tik op de ster boven een boek.</p>'),
+learn:()=>{const Q=HL().filter(h=>h.q),h=Q[card%(Q.length||1)];let d='';if(S.exam){const[y,m,a]=S.exam.split('-').map(Number),n=new Date(),k=Math.round((new Date(y,m-1,a)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);d=k>1?`Nog ${k} dagen`:k===1?'Morgen':k===0?'Vandaag':'Deze datum is geweest'}
+return`<h2>Leren voor je examen</h2><label class="chk" for="exam">Examendatum</label><input class="fld" type="date" id="exam" value="${esc(S.exam)}"><p>${d||'Vul je datum in om af te tellen.'}</p><h3>Oefenkaartjes</h3>`+(h?`<div class="card"><small>Kaart ${card%Q.length+1} van ${Q.length}</small><b>${esc(h.q)}</b>${flip?`<p>${esc(htext(h))}</p>`:''}</div>${flip?`<div class="duo"><button class="ghost" data-know="0">Nog oefenen</button><button class="big" data-know="1">Wist ik</button></div><button class="ghost" data-go="${h.b}:${h.s}" data-k="${h.k}">Bekijk in ${bk(h.b).s} ${lab(h.b,h.s)}</button>`:'<button class="big" data-do="flip">Toon antwoord</button>'}<p>${Q.filter(x=>S.know[x.id]).length} van ${Q.length} kaartjes geweten.</p>`:'<p>Markeer tekst en typ er een vraag bij. Dan verschijnt hier een kaartje.</p>')+`<h3>Voortgang per boek</h3>`+B.map(b=>{const n=b.c.filter(c=>S.dn.includes(b.id+':'+c[0])).length;return`<div class="row"><button data-go="${b.id}:${(b.c.find(c=>!S.dn.includes(b.id+':'+c[0]))||b.c[0])[0]}"><b>${b.s}</b> ${n} van ${b.c.length}${b.o?' pagina\'s':''} geleerd<div class="bar"><i style="width:${n/b.c.length*100}%"></i></div></button></div>`}).join('')}};
+const HL=()=>S.hl.filter(h=>bk(h.b)&&sc(h.b,h.s));
+const htext=h=>plain(sc(h.b,h.s)[2][h.k]).slice(h.a,h.z);
+const results=()=>{const G=search(),T=terms(),n=G.reduce((a,g)=>a+g.r.length,0);$('res').innerHTML=!T.length?'<p>Typ minstens twee letters. Afkortingen zoals RTO, APU en LVO werken ook.</p>':(n?`<p>${n} ${n===1?'plek':'plekken'} gevonden</p>`:'<p>Niets gevonden. Probeer een ander woord of zoek in alle boeken.</p>')+G.map(g=>{const m=more[g.b.id]||20;return`<h3>${g.b.s}, ${g.b.t}${g.r.length>1?` (${g.r.length})`:''}</h3>`+g.r.slice(0,m).map(r=>{const{k,sn}=snip(r,T);return row(g.b.id,r.n,`<b>${lab(g.b.id,r.n)}</b> ${paint(r.t,T)}`,paint(sn,T)).replace('data-go=',`data-k="${k}" data-go=`)}).join('')+(g.r.length>m?`<button class="ghost" data-more="${g.b.id}">Toon meer</button>`:'')}).join('')};
+const NAV=[['lib','Boeken','book'],['toc','Inhoud','list'],['find','Zoeken','find'],['note','Notities','pen'],['learn','Leren','learn']];
+const side=()=>{$('side').hidden=!open;$('nav').innerHTML=NAV.map(([k,l,i])=>`<button role="tab" data-view="${k}" aria-selected="${S.view===k}">${ic(i)}${l}</button>`).join('');$('panel').innerHTML=V[S.view]();if(S.view==='find')results()};
+
+const tabs=()=>{$('tabs').innerHTML=S.tabs.map(t=>`<div class="tab ${S.p.includes(t.id)?'vis':''} ${t.id===S.p[S.f]?'cur':''}"><button data-tab="${t.id}">${bk(t.b).s} ${lab(t.b,t.s)}</button><button class="ic x" data-close="${t.id}" aria-label="Sluit ${bk(t.b).s}">${ic('x')}</button></div>`).join('')};
+const block=(x,k)=>{const c=x[0]==='~',y=c?x.slice(1):x,w=y[0]==='*'&&y[1]===' '?'li':y[0]==='!'?'warn':'';return`<p data-k="${k}" class="${w} ${c?'chg':''}">${esc(y.replace(/^[*!] /,'')).replace(/\[\[([^|]+)\|([^\]]+)\]\]/g,'<a role="link" tabindex="0" data-link="$1">$2</a>')}</p>`};
+const crumb=i=>{const t=tab(S.p[i]),e=document.querySelector(`[data-pane="${i}"] .crumb`);if(!t||!e)return;const id=t.b+':'+t.s;e.innerHTML=`<button class="ic" data-hist="-1" aria-label="Vorige plek" ${t.i?'':'disabled'}>${ic('back')}</button><button class="ic" data-hist="1" aria-label="Volgende plek" ${t.i<t.h.length-1?'':'disabled'}>${ic('fwd')}</button><button class="ic" data-do="hist" aria-label="Geschiedenis">${ic('clock')}</button><span>${bk(t.b).t}, ${lab(t.b,t.s)} ${sc(t.b,t.s)[1]}</span><button class="ic ${S.bm.includes(id)?'on':''}" data-do="star" aria-label="Bladwijzer" aria-pressed="${S.bm.includes(id)}">${ic('star')}</button>`};
+const jump=(d,s,k)=>{const h=d.querySelector(`[data-s="${s}"]`);if(!h)return;const e=k>=0?h.querySelector(`[data-k="${k}"]`):null;d.scrollTop=h.offsetTop-14;if(e&&e.offsetTop-d.scrollTop>d.clientHeight*.7)d.scrollTop=e.offsetTop-d.clientHeight*.3};
+const fill=i=>{const t=tab(S.p[i]),p=document.querySelector(`[data-pane="${i}"]`);if(!p)return;if(!t){p.innerHTML='<div class="empty"><p>Kies een tabblad of open een boek met de plusknop.</p></div>';return}
+ const b=bk(t.b),T=S.view==='find'?terms():[];obs[i]?.disconnect();if(b.o){fillPdf(i,t,p,b,T);return}p.innerHTML=`<div class="crumb"></div><div class="doc" tabindex="0"><h1>${b.t}</h1><p class="rev">${b.r}. Een streep in de kantlijn betekent gewijzigd.</p>${b.c.map(c=>{const id=b.id+':'+c[0],d=S.dn.includes(id);return`<section data-s="${c[0]}"><h2><i>${c[0]}</i><span>${c[1]}</span></h2>${c[2].map(block).join('')}${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><button class="done ${d?'on':''}" data-done="${id}" aria-pressed="${d}">${d?ic('check')+'Geleerd':'Markeer als geleerd'}</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('')}</div>`;
+ crumb(i);const d=p.querySelector('.doc');
+ for(const h of S.hl.filter(h=>h.b===b.id))wrap(d.querySelector(`[data-s="${h.s}"] [data-k="${h.k}"]`),h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
+ if(T.length)d.querySelectorAll('h2 span,p[data-k]').forEach(e=>{for(const[a,z]of spans(e.textContent,T))wrap(e,a,z,'q')});
+ t.y==null||t.w!==d.clientWidth?jump(d,t.s,t.y==null?t.k:-1):d.scrollTop=t.y;t.y=d.scrollTop;t.w=d.clientWidth;
+ track(i,t,b,d)};
+const track=(i,t,b,d)=>{d.addEventListener('scroll',()=>{t.y=d.scrollTop;let s=b.c[0][0];d.querySelectorAll('section').forEach(e=>{if(e.offsetTop<=d.scrollTop+90)s=e.dataset.s});if(s!==t.s&&!t.lock){t.s=s;crumb(i);tabs();if(S.view==='toc')side()}},{passive:true})};
+/* PDF: bestanden en tekst staan in IndexedDB op dit apparaat */
+const obs=[],docs={},cache=new Map();
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('kniebord',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id'});q.result.createObjectStore('file')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction(['meta','file'],m);let q;t.oncomplete=()=>{d.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error||Error('opslag'))};q=f(t.objectStore('meta'),t.objectStore('file'))})};
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let lp;
+const lib=()=>lp||(lp=new Promise((ok,no)=>{const e=document.createElement('script'),at=navigator.serviceWorker?.controller?new URL('lib/',location.href).href:CDN;e.src=at+'pdf.min.js';e.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=at+'pdf.worker.min.js';ok(pdfjsLib)};e.onerror=()=>{lp=null;no(Error('lib'))};document.head.append(e)}));
+const opendoc=id=>docs[id]||(docs[id]=(async()=>{const L=await lib(),data=await tx('readonly',(m,f)=>f.get(id));return L.getDocument({data,isEvalSupported:false}).promise})().catch(e=>{delete docs[id];throw e}));
+const strs=c=>c.items.filter(i=>i.str!==undefined).map(i=>[i,i.str+(i.hasEOL&&!/[-\s]$/.test(i.str)?' ':'')]);
+const hydrate=m=>{const o=[...m.o].sort((a,b)=>a[1]-b[1]);let j=-1;return{id:m.id,t:esc(m.t),s:esc(m.s),g:esc(m.g),r:m.p.length+" pagina's",o:m.o,m,c:m.p.map((p,i)=>{while(j+1<o.length&&o[j+1][1]<=i+1)j++;const t=j<0?'':o[j][0];return[String(i+1),esc(t),[{x:p.x}],t]})}};
+const rebuild=()=>{B=(S.hide?[]:BASE).concat(P);S.tabs=S.tabs.filter(t=>bk(t.b)&&sc(t.b,t.s));for(const t of S.tabs){t.h=t.h.filter(([b,s])=>bk(b)&&sc(b,s));if(!t.h.length)t.h=[[t.b,t.s]];t.i=Math.min(t.i,t.h.length-1)}S.p=S.p.map(i=>tab(i)?i:null);if(S.p[0]==null)S.p=[S.p[1]??S.tabs[0]?.id??null,null];if(S.p[1]==null)S.f=0};
+const dest=async(d,x)=>{try{const a=typeof x==='string'?await d.getDestination(x):x;if(!a)return 0;return(typeof a[0]==='number'?a[0]:await d.getPageIndex(a[0]))+1}catch(e){return 0}};
+const fillPdf=(i,t,p,b,T)=>{p.innerHTML='<div class="crumb"></div><div class="doc pdf" tabindex="0"></div>';crumb(i);const d=p.querySelector('.doc'),W=Math.round(Math.min(d.clientWidth-32,900)*S.fs/17);
+ d.innerHTML=b.c.map(c=>{const q=b.m.p[c[0]-1],id=b.id+':'+c[0],k=S.dn.includes(id);return`<section data-s="${c[0]}" style="width:${W}px"><div class="pg" data-k="0" style="height:${Math.round(W*q.h/q.w)}px"></div>${S.sn[id]?`<p class="mynote">${esc(S.sn[id])}</p>`:''}<div class="acts"><span>Pagina ${c[0]}</span><button class="done ${k?'on':''}" data-done="${id}" aria-pressed="${k}">${k?ic('check')+'Geleerd':'Markeer als geleerd'}</button><button class="done" data-sn="${id}">${ic('pen')}${S.sn[id]?'Notitie bewerken':'Notitie'}</button></div></section>`}).join('');
+ const w=d.clientWidth+'/'+S.fs;t.y==null||t.w!==w?jump(d,t.s,-1):d.scrollTop=t.y;t.y=d.scrollTop;t.w=w;track(i,t,b,d);
+ obs[i]=new IntersectionObserver(E=>E.forEach(e=>{const g=e.target;if(e.isIntersecting){if(!g.dataset.r){g.dataset.r=1;page(i,t,b,T,d,g,W).catch(()=>{delete g.dataset.r;if(g.isConnected)g.innerHTML='<p class="empty">Deze pagina kan niet worden getoond. Voor het eerste gebruik is internet nodig.</p>'})}}else{delete g.dataset.r;g.textContent=''}}),{root:d,rootMargin:'700px 0px'});
+ d.querySelectorAll('.pg').forEach(g=>obs[i].observe(g))};
+const page=async(i,t,b,T,d,g,W)=>{const n=g.parentNode.dataset.s,key=[i,b.id,n,W].join('|'),live=()=>g.isConnected&&g.dataset.r;let cv=cache.get(key);if(cv)g.replaceChildren(cv);
+ const doc=await opendoc(b.id),pg=await doc.getPage(+n);if(!live())return;const v=pg.getViewport({scale:W/b.m.p[n-1].w});
+ if(!cv){cv=document.createElement('canvas');const k=Math.min(devicePixelRatio||1,2);cv.width=W*k;cv.height=v.height*k;await pg.render({canvasContext:cv.getContext('2d'),viewport:v,transform:[k,0,0,k,0,0]}).promise;cache.set(key,cv);for(const[q,c]of cache){if(cache.size<=14)break;if(!c.isConnected&&c!==cv){c.width=0;cache.delete(q)}}if(!live())return}
+ const[tc,an]=await Promise.all([pg.getTextContent(),pg.getAnnotations()]);if(!live())return;
+ const m=document.createElement('canvas').getContext('2d'),l=document.createElement('div');l.className='tl';
+ for(const[it,x]of strs(tc)){const a=pdfjsLib.Util.transform(v.transform,it.transform),h=Math.hypot(a[2],a[3])||1,e=document.createElement('span');e.textContent=x;m.font=h+'px sans-serif';const w=m.measureText(it.str).width;e.style.cssText=`left:${a[4]}px;top:${a[5]-h*.85}px;font-size:${h}px;transform:rotate(${Math.atan2(a[1],a[0])}rad) scaleX(${w?it.width*v.scale/w:1})`;l.append(e)}
+ g.replaceChildren(cv,l);
+ for(const h of S.hl)if(h.b===b.id&&h.s===n)wrap(l,h.a,h.z,'h '+h.c+(h.n?' n':''),h.id);
+ for(const[a,z]of spans(l.textContent,T))wrap(l,a,z,'q');
+ for(const x of an){if(x.subtype!=='Link'||!(x.dest||/^https?:/.test(x.url||'')))continue;const[x1,y1,x2,y2]=v.convertToViewportRectangle(x.rect),e=document.createElement('a');e.className='lk';e.style.cssText=`left:${Math.min(x1,x2)}px;top:${Math.min(y1,y2)}px;width:${Math.abs(x2-x1)}px;height:${Math.abs(y2-y1)}px`;if(x.dest){e.setAttribute('role','link');e.tabIndex=0;e.setAttribute('aria-label','Ga naar verwijzing');e.onclick=async()=>{const q=await dest(doc,x.dest);if(q){S.f=i;go(b.id+':'+q)}}}else{e.href=x.url;e.target='_blank';e.rel='noopener';e.setAttribute('aria-label',x.url)}g.append(e)}
+ if(n===t.s&&t.k>=0){const e=l.querySelector(S.view==='find'?'mark.q':'mark.h');t.k=-1;if(e)d.scrollTop+=e.getBoundingClientRect().top-d.getBoundingClientRect().top-d.clientHeight*.3}};
+const addPdf=async files=>{const D=$('dlg'),bad=[];let stop=false,last;D.onclick=e=>{if(e.target.dataset?.d==='no')stop=true};D.oncancel=()=>{stop=true};
+ const say=(a,f)=>{D.innerHTML=`<h2>PDF toevoegen</h2><p>${esc(a)}</p><progress max="1" value="${f}"></progress><button class="ghost" data-d="no">Stop</button>`};say('Even voorbereiden',0);D.showModal();
+ for(const f of files){if(stop)break;try{const L=await lib(),data=await f.arrayBuffer(),doc=await L.getDocument({data:data.slice(0),isEvalSupported:false}).promise,p=[],o=[];
+  for(let n=1;n<=doc.numPages&&!stop;n++){const g=await doc.getPage(n),v=g.getViewport({scale:1});p.push({x:strs(await g.getTextContent()).map(q=>q[1]).join(''),w:v.width,h:v.height});g.cleanup();if(n%10===1)say(`${f.name}: pagina ${n} van ${doc.numPages} doorzoekbaar maken`,n/doc.numPages)}
+  const walk=async(L,k)=>{for(const e of L||[]){if(stop)return;const n=e.dest?await dest(doc,e.dest):0;if(n)o.push([e.title.trim()||'Zonder titel',n,k]);await walk(e.items,n?k+1:k)}};if(!stop)await walk(await doc.getOutline(),0);
+  doc.destroy();if(stop)break;const t=f.name.replace(/\.pdf$/i,'').replace(/_/g,' '),m={id:'p'+Date.now()+Math.floor(Math.random()*1e3),t,s:t.length>14?t.slice(0,13)+'…':t,g:'Mijn PDF\'s',p,o};
+  await tx('readwrite',(a,b)=>{a.put(m);b.put(data,m.id)});P.push(hydrate(m));last=m.id;if(p.reduce((a,q)=>a+q.x.length,0)<p.length*20)bad.push(f.name+': bevat bijna geen tekst (waarschijnlijk een scan), dus zoeken werkt niet.')}
+  catch(e){bad.push(f.name+': '+(e.name==='PasswordException'?'is beveiligd met een wachtwoord.':e.message==='lib'?'voor het toevoegen is nu nog internet nodig.':e.name==='QuotaExceededError'?'past niet in de opslag van deze browser.':e.name==='InvalidPDFException'?'is geen geldige PDF.':'kon niet worden toegevoegd.'))}}
+ try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+ D.oncancel=null;D.close();rebuild();if(last)go(last+':1',-1,true);else all();if(bad.length){D.innerHTML=`<h2>Let op</h2>${bad.map(x=>`<p>${esc(x)}</p>`).join('')}<button class="big" data-d="ok">Sluit</button>`;D.onclick=e=>{if(e.target.dataset?.d)D.close()};D.showModal()}};
+const editBook=id=>{const k=P.find(b=>b.id===id),m=k.m,D=$('dlg');let sure=false;D.innerHTML=`<h2>Boek bewerken</h2>${[['bt','Naam',m.t],['bs','Korte naam op het tabblad',m.s],['bg','Groep',m.g]].map(([i,l,v])=>`<label for="${i}">${l}</label><input class="fld in" id="${i}" value="${esc(v)}">`).join('')}<div class="duo"><button data-d="del">Verwijder</button><button data-d="ok" class="pri">Bewaar</button></div>`;
+ D.onclick=async e=>{const a=e.target.dataset?.d;if(!a)return;if(a==='del'&&!sure){sure=true;e.target.textContent='Zeker? Ook notities weg';return}
+ try{if(a==='del'){await tx('readwrite',(x,f)=>{x.delete(id);f.delete(id)});P=P.filter(b=>b.id!==id);delete docs[id];const no=x=>!x.startsWith(id+':');S.hl=S.hl.filter(h=>h.b!==id);S.bm=S.bm.filter(no);S.dn=S.dn.filter(no);for(const x in S.sn)if(!no(x))delete S.sn[x]}
+ else{m.t=$('bt').value.trim()||m.t;m.s=$('bs').value.trim()||m.s;m.g=$('bg').value.trim()||m.g;await tx('readwrite',x=>{x.put(m)});P[P.indexOf(k)]=hydrate(m)}}catch(x){e.target.textContent='Opslaan lukt niet';return}
+ D.close();rebuild();all()};D.showModal()};
+$('pdf').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPdf(f)});
+const panes=()=>{$('panes').innerHTML=[0,1].filter(i=>!i||S.p[1]!=null).map(i=>`<div class="pane" data-pane="${i}"></div>`).join('');fill(0);fill(1);$('split').setAttribute('aria-pressed',S.p[1]!=null)};
+const look=()=>{document.body.dataset.look=S.look;document.documentElement.style.setProperty('--fs',S.fs+'px')};
+const all=()=>{look();side();tabs();panes();save()};
+
+const narrow=()=>{if(innerWidth<=860&&open){open=false}};
+const place=(t,b,s,k)=>{t.b=b;t.s=s;t.k=k;t.y=null;t.lock=1;setTimeout(()=>{delete t.lock;save()},250)};
+const go=(x,k=-1,nw=false,keep=false)=>{const[b,s]=x.split(':');let t=cur();if(nw||!t){t={id:S.n++,h:[],i:-1};S.tabs.push(t);S.p[S.f]=t.id}
+ place(t,b,s,+k);if(!keep){t.h=t.h.slice(0,t.i+1);t.h.push([b,s]);t.i=t.h.length-1}narrow();all();document.querySelector('.tab.cur')?.scrollIntoView({block:'nearest',inline:'nearest'})};
+const pick=id=>{const o=S.p.indexOf(id);if(o>=0)S.f=o;else S.p[S.f]=id;all()};
+const shut=id=>{const i=S.tabs.findIndex(t=>t.id===id);S.tabs.splice(i,1);const free=()=>(S.tabs.slice(i).concat(S.tabs.slice(0,i).reverse())).find(t=>!S.p.includes(t.id))?.id??null;const o=S.p.indexOf(id);if(o>=0){S.p[o]=null;S.p[o]=free();if(S.p[0]==null){S.p=[S.p[1],null]}if(S.p[1]==null)S.f=0}all()};
+const menu=(btn,html)=>{const m=$('menu'),r=btn.getBoundingClientRect();m.innerHTML=html;m.hidden=false;m.style.top=r.bottom+6+'px';m.style.left=Math.max(12,Math.min(r.left,innerWidth-332))+'px'};
+const lookHtml=()=>`<h3>Tekstgrootte</h3><div class="seg"><button data-fs="-1" aria-label="Kleiner">A−</button><button data-fs="1" aria-label="Groter">A+</button></div><h3>Pagina</h3><div class="seg">${['auto','licht','sepia','nacht'].map(l=>`<button data-look="${l}" aria-pressed="${S.look===l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>`;
+
+let pend=null;
+const edit=h=>{const d=$('dlg');d.innerHTML=`<h2>Markering</h2><blockquote>${esc(htext(h))}</blockquote><label for="nn">Notitie</label><textarea id="nn" placeholder="Wat wil je hierbij onthouden?">${esc(h.n||'')}</textarea><label for="nq">Vraag voor je oefenkaartje</label><textarea id="nq" placeholder="Bijvoorbeeld: wanneer is een go-around verplicht?">${esc(h.q||'')}</textarea><div class="duo"><button data-d="del">Verwijder</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;if(a==='del')S.hl=S.hl.filter(x=>x!==h);else{h.q=$('nq').value.trim();h.n=$('nn').value.trim()}d.close();all()};d.showModal()};
+const editS=x=>{const[b,q]=x.split(':'),d=$('dlg');d.innerHTML=`<h2>Notitie bij ${bk(b).s} ${lab(b,q)}</h2><label for="ns">${sc(b,q)[1]}</label><textarea id="ns" placeholder="Typ je notitie">${esc(S.sn[x]||'')}</textarea><div class="duo"><button data-d="${S.sn[x]?'del':'no'}">${S.sn[x]?'Verwijder':'Annuleer'}</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;const v=$('ns').value.trim();if(a==='del'||a==='ok'&&!v)delete S.sn[x];else if(a==='ok')S.sn[x]=v;d.close();all()};d.showModal();$('ns').focus()};
+const selbox=()=>{const s=getSelection(),box=$('sel');pend=null;if(s.rangeCount&&!s.isCollapsed){const r=s.getRangeAt(0),p=(r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer).closest?.('.doc [data-k]');if(p){const pre=document.createRange();pre.selectNodeContents(p);pre.setEnd(r.startContainer,r.startOffset);const a=pre.toString().length;const z=p.contains(r.endContainer)?a+r.toString().length:p.textContent.length;if(z>a){const pane=p.closest('.pane');pend={b:tab(S.p[+pane.dataset.pane]).b,s:p.closest('section').dataset.s,k:+p.dataset.k,a,z};const q=r.getBoundingClientRect();box.innerHTML=['geel','blauw','roze'].map(c=>`<button class="dot ${c}" data-mk="${c}" aria-label="Markeer ${c}"><i></i></button>`).join('')+'<button data-mk="note">Notitie</button><button data-mk="card">Kaartje</button><button data-mk="find">Zoek</button>';box.hidden=false;box.style.left=Math.max(12,Math.min(q.left,innerWidth-box.offsetWidth-12))+'px';box.style.top=(q.bottom+70<innerHeight?q.bottom+12:Math.max(8,q.top-70))+'px';return}}}box.hidden=true};
+let st;document.addEventListener('selectionchange',()=>{clearTimeout(st);st=setTimeout(selbox,180)});
+$('sel').addEventListener('pointerdown',e=>e.preventDefault());
+$('sel').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b||!pend)return;const m=b.dataset.mk,p=pend;getSelection().removeAllRanges();$('sel').hidden=true;if(m==='find'){S.q=htext(p).trim();S.ex=true;S.scope='all';S.view='find';open=true;all();return}const h={id:Date.now(),...p,c:m==='card'||m==='note'?'geel':m,q:''};S.hl.push(h);all();if(m==='card'||m==='note'){edit(h);$(m==='card'?'nq':'nn').focus()}});
+
+document.addEventListener('click',e=>{const el=e.target.closest('button,a,mark.h'),D=el?.dataset||{},pn=e.target.closest('.pane');
+ if(!e.target.closest('#menu')&&!['add','look'].includes(el?.id)&&D.do!=='hist')$('menu').hidden=true;
+ if(pn&&S.p[1]!=null&&+pn.dataset.pane!==S.f){S.f=+pn.dataset.pane;tabs();side();save()}
+ if(!el||el.closest('#sel')||el.closest('dialog'))return;
+ if(D.link){go(D.link);return}
+ if(D.h&&getSelection().isCollapsed){edit(S.hl.find(h=>h.id===+D.h));return}
+ if(D.go){go(D.go,D.k??-1);return}
+ if(D.new){go(D.new,-1,true);return}
+ if(D.tab){pick(+D.tab);return}
+ if(D.close){shut(+D.close);return}
+ if(D.view){S.view=D.view;all();return}
+ if(D.scope){S.scope=D.scope;all();return}
+ if(D.sn){editS(D.sn);return}
+ if(D.edit){edit(S.hl.find(h=>h.id===+D.edit));return}
+ if(D.done){S.dn=S.dn.includes(D.done)?S.dn.filter(x=>x!==D.done):[...S.dn,D.done];all();return}
+ if(D.know){const Q=HL().filter(h=>h.q);S.know[Q[card%Q.length].id]=D.know==='1';card++;flip=false;side();save();return}
+ if(D.hist){const t=cur();t.i+=+D.hist;go(t.h[t.i].join(':'),-1,false,true);return}
+ if(D.at){const t=cur();t.i=+D.at;$('menu').hidden=true;go(t.h[t.i].join(':'),-1,false,true);return}
+ if(D.fs){S.fs=Math.max(14,Math.min(26,S.fs+ +D.fs));look();panes();save();return}
+ if(D.look){S.look=D.look;look();$('menu').innerHTML=lookHtml();save();return}
+ if(D.do==='flip'){flip=true;side();return}
+ if(D.do==='star'){const t=cur(),x=t.b+':'+t.s;S.bm=S.bm.includes(x)?S.bm.filter(y=>y!==x):[...S.bm,x];all();return}
+ if(D.do==='hist'){const t=cur();menu(el,'<h3>Waar je was</h3>'+t.h.map(([b,s],i)=>`<button data-at="${i}">${bk(b).s} ${lab(b,s)}<small>${sc(b,s)[1]}${i===t.i?' (nu)':''}</small></button>`).reverse().join(''));return}
+ if(D.do==='import'){$('pdf').click();return}
+ if(D.do==='hide'){S.hide=!S.hide;rebuild();all();return}
+ if(D.book){editBook(D.book);return}
+ if(D.more){more[D.more]=(more[D.more]||20)+40;results();return}
+ if(D.fold){fold[D.fold]=!fold[D.fold];side();return}
+ if(el.id==='toggle'){open=!open;side();return}
+ if(el.id==='add'){menu(el,'<h3>Open in nieuw tabblad</h3>'+B.map(b=>`<button data-new="${b.id}:${b.c[0][0]}">${b.s}<small>${b.t}</small></button>`).join(''));return}
+ if(el.id==='look'){menu(el,lookHtml());return}
+ if(el.id==='split'){if(S.p[1]!=null){S.p=[S.p[S.f],null];S.f=0}else{const o=S.tabs.find(t=>t.id!==S.p[0]);if(o)S.p[1]=o.id;else if(cur()){const c=cur(),t={id:S.n++,b:c.b,s:c.s,h:[[c.b,c.s]],i:0};S.tabs.push(t);S.p[1]=t.id}else return;S.f=1;narrow()}all()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.link)e.target.click();if((e.metaKey||e.ctrlKey)&&e.key==='f'){e.preventDefault();open=true;S.view='find';all();$('q').select()}if(e.key==='Escape')$('menu').hidden=true});
+let qt;$('panel').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;more={};results();clearTimeout(qt);qt=setTimeout(()=>{fill(0);fill(1);save()},200)}});
+$('panel').addEventListener('change',e=>{const i=e.target.id;if(i==='tit'||i==='ex'){S[i]=e.target.checked;all()}if(i==='gp'){const c=cur(),n=Math.round(+e.target.value);if(n>=1&&n<=bk(c.b).c.length)go(c.b+':'+n)}if(i==='exam'){S.exam=e.target.value;side();save()}});
+$('toggle').innerHTML=ic('side');$('add').innerHTML=ic('plus');$('split').innerHTML=ic('split');$('look').innerHTML='<b aria-hidden="true">Aa</b>';
+(async()=>{try{P=(await tx('readonly',m=>m.getAll())).map(hydrate)}catch(e){}rebuild();all()})();
+}
+</script>
+</body>
+</html>

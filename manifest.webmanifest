@@ -1,0 +1,1 @@
+{"name": "Kniebord", "short_name": "Kniebord", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#cdeaf7", "theme_color": "#00466e", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
