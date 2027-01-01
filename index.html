@@ -118,6 +118,7 @@ dialog.all{width:calc(100vw - 24px);max-width:1100px;height:88vh;max-height:88vh
 .pdf .acts{align-items:center;margin-top:8px}.pdf .acts{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}.pdf .acts>:first-child{justify-self:start}.pdf .acts>:last-child{justify-self:end}.pdf .acts button{white-space:nowrap}.pdf .acts{position:sticky;bottom:0;left:0;pointer-events:none}.pdf .acts .done{background:var(--page);pointer-events:auto;box-shadow:0 1px 6px #0004}.pdf .mynote{margin:8px 0 0}
 progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(--dim);margin:4px 0 12px}
 .doc{overflow-anchor:none}
+#dim{position:absolute;inset:0;z-index:4;pointer-events:none;background:#000;opacity:0;transition:opacity .2s}
 /* iPad-app: ruimte onder de statusbalk, waar iPadOS een waas overheen legt */
 .app #nav{padding-top:36px}.app #top{padding-top:38px}
 @media(max-width:860px){#side{position:fixed;inset:0 auto 0 0;z-index:10;width:min(340px,88vw);box-shadow:0 0 50px #0008}#panes{flex-direction:column}.pane+.pane{border-left:0;border-top:6px solid var(--strip)}.doc{padding-bottom:30vh}}
@@ -127,7 +128,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
 <aside id="side">
   <div id="nav" role="tablist"></div>
   <div id="panel"></div>
-  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 3.3</b><span id="upd" role="status">30 december 2026</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
+  <div id="foot">Deze app is geen officiële bron. Gebruik voor een vlucht altijd de officiële boeken.<div class="vr"><div><b id="ver">Versie 3.4</b><span id="upd" role="status">1 januari 2027</span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg>Ververs</button></div></div>
 </aside>
 <main id="main">
   <div id="top">
@@ -139,6 +140,7 @@ progress{width:100%;height:12px;accent-color:#0075a8}.in{border:1.5px solid var(
   </div>
   <div id="panes"></div>
   <div id="hits" role="group" aria-label="Zoektreffers" hidden></div>
+  <div id="dim" aria-hidden="true"></div>
 </main>
 <div id="sel" class="pop" hidden></div>
 <div id="menu" class="pop" hidden></div>
@@ -158,7 +160,7 @@ const bk=i=>B.find(b=>b.id===i),sc=(b,s)=>{const k=bk(b);return k.o?k.c[s-1]:k.c
 const plain=x=>x.x!==undefined?x.x:x.replace(/^~/,'').replace(/^[*!] /,'').replace(/\[\[[^|]+\|([^\]]+)\]\]/g,'$1');
 
 const KEY='kniebord1';
-let S={tabs:[],n:1,p:[null,null],f:0,hl:[],bm:[],know:{},og:{},sub:'',sn:{},view:'lib',fs:17,pf:'auto',pz:1,look:'auto',scope:'all',tit:false,ex:false,q:'',exam:''};
+let S={tabs:[],n:1,p:[null,null],f:0,hl:[],bm:[],know:{},og:{},sub:'',sn:{},view:'lib',fs:17,pf:'auto',pz:1,look:'auto',scope:'all',tit:false,ex:false,q:'',exam:'',dim:0,wake:false};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let open=innerWidth>860,autoHid=false,splitHid=null,card=0,flip=false;
@@ -510,8 +512,10 @@ document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].fi
 $('rep').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)replaceBook(f)});
 $('pdf').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPdf(f)});
 const panes=()=>{$('panes').innerHTML=[0,1].filter(i=>!i||S.p[1]!=null).map(i=>`<div class="pane" data-pane="${i}"></div>`).join('');fill(0);fill(1);$('split').setAttribute('aria-pressed',S.p[1]!=null)};
-const look=()=>{document.body.dataset.look=S.look;document.documentElement.style.setProperty('--fs',S.fs+'px')};
+const look=()=>{document.body.dataset.look=S.look;document.documentElement.style.setProperty('--fs',S.fs+'px');const dm=$('dim');if(dm)dm.style.opacity=S.dim};
 const all=()=>{hits();look();side();tabs();panes();bar();save()};
+let wl=null;const wakeSet=async()=>{try{if(S.wake&&!document.hidden&&navigator.wakeLock){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release().catch(()=>{})}}catch(e){wl=null}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.wake)wakeSet()});
 
 const narrow=()=>{if(innerWidth<=860&&open){open=false}};
 const place=(t,b,s,k)=>{t.b=b;t.s=s;t.k=k;t.y=null;t.lock=1;setTimeout(()=>{delete t.lock;save()},250)};
@@ -523,7 +527,7 @@ const menu=(btn,html)=>{const m=$('menu'),r=btn.getBoundingClientRect();m.innerH
 /* PDF: pagina passend maken en vergroten, met behoud van de plek op de pagina */
 const ZM=[.75,1,1.25,1.5,1.75,2,2.5,3];
 const zoomPdf=n=>{const at=[0,1].map(i=>{const t=tab(S.p[i]),e=t&&document.querySelector(`[data-pane="${i}"] .rail>[data-s="${t.s}"]`);return e&&[(e.scrollLeft+e.clientWidth/2)/e.scrollWidth,(e.scrollTop+e.clientHeight/2)/e.scrollHeight]});S.pz=n;panes();at.forEach((q,i)=>{const t=tab(S.p[i]),e=q&&document.querySelector(`[data-pane="${i}"] .rail>[data-s="${t.s}"]`);if(e){e.scrollLeft=q[0]*e.scrollWidth-e.clientWidth/2;e.scrollTop=q[1]*e.scrollHeight-e.clientHeight/2}})};
-const lookHtml=()=>(cur()&&cur().m!=='html'?`<h3>PDF in beeld</h3><div class="seg">${[['page','Hele pagina'],['width','Breedte'],['auto','Auto']].map(([k,l])=>`<button data-pf="${k}" aria-pressed="${S.pf===k}">${l}</button>`).join('')}</div><h3>Vergroten</h3><div class="seg"><button data-pz="-1" aria-label="Kleiner" ${S.pz<=ZM[0]?'disabled':''}>−</button><button data-pz="0" aria-label="Terug naar 100 procent">${Math.round(S.pz*100)}%</button><button data-pz="1" aria-label="Groter" ${S.pz>=ZM[ZM.length-1]?'disabled':''}>+</button></div>`:`<h3>Tekstgrootte</h3><div class="seg"><button data-fs="-1" aria-label="Kleiner">A−</button><button data-fs="1" aria-label="Groter">A+</button></div>`)+`<h3>Kleur</h3><div class="seg">${['auto','licht','sepia','nacht'].map(l=>`<button data-look="${l}" aria-pressed="${S.look===l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>`;
+const lookHtml=()=>(cur()&&cur().m!=='html'?`<h3>PDF in beeld</h3><div class="seg">${[['page','Hele pagina'],['width','Breedte'],['auto','Auto']].map(([k,l])=>`<button data-pf="${k}" aria-pressed="${S.pf===k}">${l}</button>`).join('')}</div><h3>Vergroten</h3><div class="seg"><button data-pz="-1" aria-label="Kleiner" ${S.pz<=ZM[0]?'disabled':''}>−</button><button data-pz="0" aria-label="Terug naar 100 procent">${Math.round(S.pz*100)}%</button><button data-pz="1" aria-label="Groter" ${S.pz>=ZM[ZM.length-1]?'disabled':''}>+</button></div>`:`<h3>Tekstgrootte</h3><div class="seg"><button data-fs="-1" aria-label="Kleiner">A−</button><button data-fs="1" aria-label="Groter">A+</button></div>`)+`<h3>Kleur</h3><div class="seg">${['auto','licht','sepia','nacht'].map(l=>`<button data-look="${l}" aria-pressed="${S.look===l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>`+`<h3>Dimmen</h3><div class="seg"><button data-dim="-1" aria-label="Minder dimmen" ${S.dim<=0?'disabled':''}>−</button><button data-dim="0">${Math.round(S.dim*100)}%</button><button data-dim="1" aria-label="Meer dimmen" ${S.dim>=.7?'disabled':''}>+</button></div><h3>Scherm aan laten</h3><div class="seg">${[['0','Uit'],['1','Aan']].map(([k,l])=>`<button data-wake="${k}" aria-pressed="${!!S.wake===!!+k}">${l}</button>`).join('')}</div>`;
 
 let pend=null;
 const edit=h=>{const d=$('dlg');d.innerHTML=`<h2>${h.c==='lint'?'Bladwijzer':'Markering'}</h2><blockquote>${esc(htext(h))}</blockquote><label for="nn">Notitie</label><textarea id="nn" placeholder="Wat wil je hierbij onthouden?">${esc(h.n||'')}</textarea><label for="nq">Vraag voor je oefenkaartje</label><textarea id="nq" placeholder="Bijvoorbeeld: wanneer is een go-around verplicht?">${esc(h.q||'')}</textarea><div class="duo"><button data-d="del">Verwijder</button><button data-d="ok" class="pri">Bewaar</button></div>`;d.onclick=e=>{const a=e.target.dataset?.d;if(!a)return;if(a==='del')S.hl=S.hl.filter(x=>x!==h);else{h.q=$('nq').value.trim();h.n=$('nn').value.trim()}d.close();all()};d.showModal()};
@@ -564,6 +568,8 @@ document.addEventListener('click',e=>{if(open&&innerWidth<=860&&e.target.closest
  if(D.pf){S.pf=D.pf;S.pz=1;panes();$('menu').innerHTML=lookHtml();save();return}
  if(D.pz){const k=ZM.indexOf(S.pz);zoomPdf(D.pz==='0'?1:ZM[Math.max(0,Math.min(ZM.length-1,(k<0?1:k)+ +D.pz))]);$('menu').innerHTML=lookHtml();save();return}
  if(D.look){S.look=D.look;look();$('menu').innerHTML=lookHtml();save();return}
+ if(D.dim){S.dim=D.dim==='0'?0:Math.max(0,Math.min(.7,+(S.dim+ +D.dim*.1).toFixed(2)));look();$('menu').innerHTML=lookHtml();save();return}
+ if(D.wake){S.wake=D.wake==='1';wakeSet();$('menu').innerHTML=lookHtml();save();return}
  if(D.do==='flip'){flip=true;side();return}
  if(D.do==='star'){const t=cur(),x=t.b+':'+t.s;S.bm=S.bm.includes(x)?S.bm.filter(y=>y!==x):[...S.bm,x];all();return}
  if(D.do==='hist'){const t=cur();menu(el,'<h3>Waar je was</h3>'+t.h.map(([b,s],i)=>`<button data-at="${i}">${bk(b).s} ${lab(b,s)}<small>${sc(b,s)[1]}${i===t.i?' (nu)':''}</small></button>`).reverse().join(''));return}
@@ -594,7 +600,7 @@ $('panel').addEventListener('change',e=>{const i=e.target.id;if(i==='tit'||i==='
 $('toggle').innerHTML=ic('side');$('add').innerHTML=ic('plus');$('split').innerHTML=ic('split');$('look').innerHTML='<b aria-hidden="true">Aa</b>';
 /* liep de app vlak na het openen vast, open dan zonder boek in beeld */
 let crash=0;const CK='kniebord-start',mark=n=>{try{localStorage.setItem(CK,n)}catch(e){}};try{crash=+localStorage.getItem(CK)||0}catch(e){}mark(crash+1);setTimeout(mark,12000,0);addEventListener('pagehide',()=>mark(0));document.addEventListener('visibilitychange',()=>{if(document.hidden)mark(0)});
-(async()=>{try{P=(await tx('readonly',m=>m.getAll())).map(hydrate)}catch(e){}rebuild();if(crash>=2){S.p=[null,null];S.f=0;S.view='lib'}if(innerWidth<=860&&S.p[1]!=null){splitHid=S.p[1-S.f];S.p=[S.p[S.f],null];S.f=0}all();if(crash>=2)$('upd').textContent='Opgestart zonder boek, want de app liep vast'})();
+(async()=>{try{P=(await tx('readonly',m=>m.getAll())).map(hydrate)}catch(e){}rebuild();if(crash>=2){S.p=[null,null];S.f=0;S.view='lib'}if(innerWidth<=860&&S.p[1]!=null){splitHid=S.p[1-S.f];S.p=[S.p[S.f],null];S.f=0}all();wakeSet();if(crash>=2)$('upd').textContent='Opgestart zonder boek, want de app liep vast'})();
 }
 </script>
 </body>
